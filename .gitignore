@@ -1,0 +1,16 @@
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# File khóa tạm của Word/Excel/PowerPoint khi đang mở file
+~$*
+
+# Hệ điều hành, editor
+.DS_Store
+Thumbs.db
+.vscode/
