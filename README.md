@@ -24,6 +24,10 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 │   └── 02_gaussian_naive_bayes.ipynb # Gaussian Naive Bayes (có giám sát)
 ├── 03_adaboost/
 │   └── 03_adaboost.ipynb             # AdaBoost (có giám sát)
+├── 04_notebook_chung/
+│   └── notebook_chung.ipynb          # notebook ghép phần 0-3 + phần so sánh (tạo tự động, không sửa tay)
+├── tools/
+│   └── ghep_notebook.py              # script ghép notebook
 ├── data/processed/                   # dữ liệu đã xử lý, do notebook 00 tạo ra
 ├── results/                          # dự đoán trên tập test của từng thuật toán (cho phần so sánh)
 ├── docs/
@@ -68,6 +72,16 @@ pip install -r requirements.txt
 Mở notebook trong VS Code (hoặc Jupyter) **từ đúng thư mục của nó**, vì đường dẫn dữ liệu là đường dẫn tương đối (`../data/processed`).
 
 Dữ liệu đã xử lý có sẵn trong `data/processed/`, nên có thể mở notebook thuật toán và chạy ngay, không cần chạy lại notebook 00.
+
+## Ghép notebook chung
+
+Notebook chung `04_notebook_chung/notebook_chung.ipynb` được **tạo tự động** từ 4 notebook con, thêm phần so sánh 3 thuật toán
+(đọc `results/*.csv`) ở cuối. **Không sửa tay** file này: sửa notebook con, `git pull`, rồi ghép lại.
+
+```bash
+python tools/ghep_notebook.py          # ghép, giữ nguyên output có sẵn của từng notebook
+python tools/ghep_notebook.py --chay   # ghép rồi chạy lại từ đầu đến cuối để kiểm tra không lỗi (cần pip install nbclient)
+```
 
 ## Ký hiệu các khung trong notebook
 
