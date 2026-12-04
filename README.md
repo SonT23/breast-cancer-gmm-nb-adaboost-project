@@ -31,6 +31,7 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 ├── data/processed/                   # dữ liệu đã xử lý, do notebook 00 tạo ra
 ├── results/                          # dự đoán trên tập test của từng thuật toán (cho phần so sánh)
 ├── docs/
+│   ├── gioi_thieu_du_lieu.md         # dữ liệu được đo như thế nào, ý nghĩa từng cột
 │   └── Ke_hoach_Project_Nhom.xlsx    # bảng kế hoạch và phân công
 ├── requirements.txt
 └── README.md
@@ -89,6 +90,7 @@ python tools/ghep_notebook.py --chay   # ghép rồi chạy lại từ đầu đ
 |---|---|
 | `[CÓ SẴN]` | Code đã viết sẵn và chạy được. **Không đổi** tên file, tên cột, `RANDOM_STATE`. |
 | `[TODO]` | Khung để trống cho người phụ trách tự viết, có ghi **Mục đích** và **Gợi ý**. |
+| `[THỬ THAY ĐỔI]` | Ô tương tác: đổi giá trị ở dòng đầu (tên cột, vị trí dòng, …) rồi chạy lại ô để xem dữ liệu theo góc khác. Không ảnh hưởng tới file xuất ra. |
 | `[NHẬN XÉT]` | Ô markdown để viết nhận xét; viết kỹ ở đây thì lúc làm báo cáo chỉ cần chép sang. |
 
 ## Quy tắc làm việc nhóm
