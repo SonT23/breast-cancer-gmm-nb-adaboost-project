@@ -1,5 +1,4 @@
-"""Ghép 4 notebook (00 xử lý dữ liệu, 01 GMM, 02 Naive Bayes, 03 AdaBoost) thành một notebook chung
-và thêm phần so sánh 3 thuật toán ở cuối.
+"""Ghép 5 notebook (00 xử lý dữ liệu, 01 GMM, 02 Naive Bayes, 03 AdaBoost, 04 so sánh) thành một notebook chung.
 
 Cách dùng (chạy từ thư mục gốc của repo):
     python tools/ghep_notebook.py           # chỉ ghép, giữ nguyên output có sẵn trong từng notebook
@@ -24,6 +23,7 @@ PHAN = [
     ("Phần 1", "01_gmm/01_gmm.ipynb"),
     ("Phần 2", "02_gaussian_naive_bayes/02_gaussian_naive_bayes.ipynb"),
     ("Phần 3", "03_adaboost/03_adaboost.ipynb"),
+    ("Phần 4", "04_so_sanh/04_so_sanh.ipynb"),
 ]
 
 
@@ -59,83 +59,11 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 | Phần 1 | Gaussian Mixture Model (không giám sát) |
 | Phần 2 | Gaussian Naive Bayes (có giám sát) |
 | Phần 3 | AdaBoost (có giám sát) |
-| Phần 4 | So sánh 3 thuật toán trên cùng 114 mẫu test |
+| Phần 4 | So sánh 3 thuật toán: tập test, kiểm định McNemar, cross-validation cùng fold, ca khó, ROC |
 
 Mỗi phần tự nạp lại dữ liệu ở ô đầu tiên của nó (GMM dùng dữ liệu đã chuẩn hóa, hai phần còn lại dùng dữ liệu gốc),
 nên các biến `x_train`, `x_test`, … được gán lại khi sang phần mới.
 """
-
-SO_SANH_MD = """
-# Phần 4 – So sánh 3 thuật toán
-
-> **Mục đích:** đặt kết quả của 3 thuật toán cạnh nhau trên **cùng 114 mẫu test**. Dữ liệu lấy từ các file
-> `results/<ten>_test_pred.csv` do mỗi phần lưu bằng hàm `luu_ket_qua`. Phần nào chưa lưu kết quả sẽ được bỏ qua.
->
-> Lưu ý: GMM không dùng nhãn khi huấn luyện, nhãn chỉ dùng để đổi cụm thành lớp; Naive Bayes và AdaBoost học trực tiếp từ nhãn.
-"""
-
-SO_SANH_CODE = """
-from pathlib import Path
-
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.metrics import accuracy_score, f1_score, recall_score, confusion_matrix
-
-RESULTS_DIR = Path("..") / "results"
-MO_HINH = {"gmm": "GMM (không giám sát)",
-           "gaussian_nb": "Gaussian Naive Bayes",
-           "adaboost": "AdaBoost"}
-
-ket_qua, thieu = {}, []
-for ten, nhan in MO_HINH.items():
-    f = RESULTS_DIR / f"{ten}_test_pred.csv"
-    if f.exists():
-        ket_qua[nhan] = pd.read_csv(f)
-    else:
-        thieu.append(str(f))
-if thieu:
-    print("Chưa có kết quả (bỏ qua):", *thieu, sep="\\n  ")
-
-bang = pd.DataFrame({
-    nhan: {
-        "Accuracy": accuracy_score(r.y_true, r.y_pred),
-        "F1 (ác tính)": f1_score(r.y_true, r.y_pred, pos_label=0),
-        "Recall (ác tính)": recall_score(r.y_true, r.y_pred, pos_label=0),
-        "Số ca ác tính bị bỏ sót": int(((r.y_true == 0) & (r.y_pred == 1)).sum()),
-        "Số ca lành tính bị báo nhầm": int(((r.y_true == 1) & (r.y_pred == 0)).sum()),
-    }
-    for nhan, r in ket_qua.items()
-}).T
-if len(bang):
-    cot_dem = ["Số ca ác tính bị bỏ sót", "Số ca lành tính bị báo nhầm"]
-    bang[cot_dem] = bang[cot_dem].astype(int)
-bang.round(3)
-"""
-
-SO_SANH_CM = """
-# Confusion matrix của từng mô hình (hàng: nhãn thật, cột: dự đoán)
-if ket_qua:
-    fig, axes = plt.subplots(1, len(ket_qua), figsize=(5 * len(ket_qua), 4), squeeze=False)
-    for ax, (nhan, r) in zip(axes[0], ket_qua.items()):
-        cm = confusion_matrix(r.y_true, r.y_pred, labels=[0, 1])
-        sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False, ax=ax,
-                    xticklabels=["Ác tính", "Lành tính"], yticklabels=["Ác tính", "Lành tính"])
-        ax.set_title(nhan)
-        ax.set_xlabel("Dự đoán")
-        ax.set_ylabel("Thật")
-    plt.tight_layout()
-    plt.show()
-"""
-
-SO_SANH_NX = """
-## Nhận xét so sánh `[NHẬN XÉT]`
-
-- *Mô hình nào bỏ sót ít ca ác tính nhất? Accuracy chênh nhau bao nhiêu?*
-- *GMM không có nhãn mà đạt được bao nhiêu so với hai mô hình có nhãn?*
-- *Giả định về dữ liệu (Gaussian, độc lập) giúp ích hay gây hại cho GMM và Naive Bayes?*
-"""
-
 
 def ghep(giu_output=True):
     cells = [md(GIOI_THIEU)]
@@ -150,7 +78,6 @@ def ghep(giu_output=True):
             if c["cell_type"] == "code" and not giu_output:
                 c["outputs"], c["execution_count"] = [], None
             cells.append(c)
-    cells += [md("---"), md(SO_SANH_MD), code(SO_SANH_CODE), code(SO_SANH_CM), md(SO_SANH_NX)]
     return {"cells": cells, "metadata": meta, "nbformat": 4, "nbformat_minor": 5}
 
 

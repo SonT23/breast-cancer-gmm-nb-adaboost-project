@@ -24,14 +24,19 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 │   └── 02_gaussian_naive_bayes.ipynb # Gaussian Naive Bayes (có giám sát)
 ├── 03_adaboost/
 │   └── 03_adaboost.ipynb             # AdaBoost (có giám sát)
+├── 04_so_sanh/
+│   └── 04_so_sanh.ipynb              # so sánh 3 thuật toán: tập test, McNemar, cross-validation cùng fold, ca khó, ROC
 ├── 04_notebook_chung/
-│   └── notebook_chung.ipynb          # notebook ghép phần 0-3 + phần so sánh (tạo tự động, không sửa tay)
+│   └── notebook_chung.ipynb          # notebook ghép phần 0-4 (tạo tự động, không sửa tay)
 ├── tools/
 │   └── ghep_notebook.py              # script ghép notebook
 ├── data/processed/                   # dữ liệu đã xử lý, do notebook 00 tạo ra
 ├── results/                          # dự đoán trên tập test của từng thuật toán (cho phần so sánh)
+├── bao_cao/
+│   └── Bao_cao_GMM_NaiveBayes_AdaBoost.docx  # báo cáo Word theo mẫu UMT (bản nháp chờ nhóm duyệt)
 ├── docs/
 │   ├── gioi_thieu_du_lieu.md         # dữ liệu được đo như thế nào, ý nghĩa từng cột
+│   ├── hoc_thuat/                    # bài tìm hiểu từng thuật toán từ căn bản (nguồn cho Chương 2 báo cáo)
 │   └── Ke_hoach_Project_Nhom.xlsx    # bảng kế hoạch và phân công
 ├── requirements.txt
 └── README.md
@@ -53,10 +58,11 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 
 | Notebook | Nội dung | Phụ trách |
 |---|---|---|
-| `00_xu_ly_du_lieu` | Nạp, làm sạch, ngoại lai, khám phá dữ liệu, chia train/test, xuất dữ liệu | *(điền tên)* |
-| `01_gmm` | Lý thuyết EM, so sánh kiểu covariance và K-Means, chọn số cụm bằng BIC | *(điền tên)* |
-| `02_gaussian_naive_bayes` | Định lý Bayes, kiểm tra giả định Gaussian và giả định độc lập | *(điền tên)* |
-| `03_adaboost` | Stump, cập nhật trọng số, chọn tham số bằng cross-validation | *(điền tên)* |
+| `00_xu_ly_du_lieu` | Nạp, làm sạch, ngoại lai, khám phá dữ liệu, chia train/test, xuất dữ liệu | Cả nhóm |
+| `01_gmm` | Lý thuyết EM, so sánh kiểu covariance và K-Means, chọn số cụm bằng BIC | Trần Quang Sơn |
+| `02_gaussian_naive_bayes` | Định lý Bayes, kiểm tra giả định Gaussian và giả định độc lập | Đoàn Nguyễn Đăng Khoa |
+| `03_adaboost` | Stump, cập nhật trọng số, chọn tham số bằng cross-validation | Huỳnh Hoàn Phúc |
+| `04_so_sanh` | So sánh 3 thuật toán: tập test (Wilson, McNemar), CV cùng 5 fold, phân tích ca khó | Trần Quang Sơn |
 
 Lịch chi tiết từng ngày: [docs/Ke_hoach_Project_Nhom.xlsx](docs/Ke_hoach_Project_Nhom.xlsx).
 
@@ -76,8 +82,7 @@ Dữ liệu đã xử lý có sẵn trong `data/processed/`, nên có thể mở
 
 ## Ghép notebook chung
 
-Notebook chung `04_notebook_chung/notebook_chung.ipynb` được **tạo tự động** từ 4 notebook con, thêm phần so sánh 3 thuật toán
-(đọc `results/*.csv`) ở cuối. **Không sửa tay** file này: sửa notebook con, `git pull`, rồi ghép lại.
+Notebook chung `04_notebook_chung/notebook_chung.ipynb` được **tạo tự động** từ 5 notebook con (00 đến 03 và `04_so_sanh`). **Không sửa tay** file này: sửa notebook con, `git pull`, rồi ghép lại.
 
 ```bash
 python tools/ghep_notebook.py          # ghép, giữ nguyên output có sẵn của từng notebook
