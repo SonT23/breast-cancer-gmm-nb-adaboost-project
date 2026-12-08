@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide thuyết trình: GMM, Gaussian Naive Bayes và AdaBoost</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14213D;
+  --navy: #0B3D91;
+  --deep: #0A2A5E;
+  --paper: #F8F9FC;
+  --mist: #EAF0FA;
+  --text: #3F4B63;
+  --muted: #5F6B80;
+  --line: #D3DCEB;
+  --card: #FFFFFF;
+  --band: #F1F4FA;
+  --red: #C8102E;
+  --gmm: #1E7B45;
+  --nb: #B45309;
+  --ada: #C8102E;
+  --on-deep: #F3F6FC;
+  --on-deep-2: #BFCDE6;
+}
+
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); }
+
+section {
+  box-sizing: border-box;
+  padding: 112px 128px 160px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  counter-increment: page;
+}
+section.mist { background: var(--mist); }
+section.deep { background: var(--deep); padding: 112px 128px 112px; }
+section.accent { background: var(--red); padding: 112px 128px 112px; justify-content: center; }
+
+/* chữ */
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--navy); margin: 0 0 14px; }
+.eyebrow.gmm { color: var(--gmm); }
+.eyebrow.nb { color: var(--nb); }
+.eyebrow.ada { color: var(--ada); }
+.eyebrow.light { color: var(--on-deep-2); }
+h1 { font-size: 96px; font-weight: 800; line-height: 1.08; margin: 0; color: var(--on-deep); }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.15; margin: 0 0 36px; color: var(--ink); }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.2; margin: 0 0 12px; color: var(--ink); }
+h3.gmm { color: var(--gmm); }
+h3.nb { color: var(--nb); }
+h3.ada { color: var(--ada); }
+p { font-size: 28px; line-height: 1.45; margin: 0; color: var(--text); }
+ul, ol { margin: 0; padding-left: 40px; }
+li { font-size: 28px; line-height: 1.45; color: var(--text); margin: 0 0 14px; }
+.sm { font-size: 24px; line-height: 1.4; color: var(--muted); }
+.lead { font-size: 36px; line-height: 1.35; color: var(--ink); font-weight: 600; }
+.note { font-size: 24px; line-height: 1.4; color: var(--muted); margin-top: 12px; }
+
+/* bố cục */
+.row { display: flex; gap: 40px; flex: 1; min-height: 0; }
+.row.top { align-items: flex-start; }
+.row.mid { align-items: center; }
+.col { display: flex; flex-direction: column; gap: 20px; flex: 1; min-width: 0; }
+.col.w40 { flex: 0 0 640px; }
+.col.w50 { flex: 0 0 812px; }
+.col.w60 { flex: 0 0 980px; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+
+/* khối */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 32px; box-sizing: border-box; }
+.card.gmm { border-top: 8px solid var(--gmm); }
+.card.nb { border-top: 8px solid var(--nb); }
+.card.ada { border-top: 8px solid var(--ada); }
+.card.navy { border-top: 8px solid var(--navy); }
+.card.flat { background: var(--band); border: none; }
+.fig { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-sizing: border-box; display: flex; justify-content: center; align-items: center; }
+.formula { display: flex; justify-content: center; align-items: center; padding: 8px 0; }
+
+/* số lớn */
+.big { font-size: 96px; font-weight: 800; line-height: 1; color: var(--navy); margin: 0 0 10px; }
+.big.gmm { color: var(--gmm); }
+.big.nb { color: var(--nb); }
+.big.ada { color: var(--ada); }
+.big.red { color: var(--red); }
+.lbl { font-size: 24px; line-height: 1.35; color: var(--muted); }
+
+/* nhãn thuật toán */
+.pills { display: flex; gap: 16px; flex-wrap: wrap; }
+.pill { font-size: 24px; font-weight: 700; color: #F8F9FC; background: var(--navy); padding: 8px 20px; border-radius: 40px; }
+.pill.gmm { background: var(--gmm); }
+.pill.nb { background: var(--nb); }
+.pill.ada { background: var(--ada); }
+
+/* bảng */
+table { font-size: 26px; color: var(--ink); width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 18px; }
+tr.h { background: var(--navy); }
+th { color: #F8F9FC; font-weight: 700; text-align: left; }
+tr.z { background: var(--band); }
+tr.hl { background: #FCE8EB; }
+
+/* chân trang */
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.ft { font-size: 24px; color: var(--muted); }
+.pg::after { content: counter(page); }
+
+/* bìa và slide nền tối */
+.cover-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; }
+.cover-sub { font-size: 36px; line-height: 1.35; color: var(--on-deep-2); }
+.cover-foot { display: flex; gap: 64px; border-top: 2px solid #2D4F86; padding-top: 32px; }
+.cf-lbl { font-size: 24px; color: var(--on-deep-2); margin: 0 0 6px; }
+.cf-val { font-size: 28px; font-weight: 600; color: var(--on-deep); }
+.statement { font-size: 72px; font-weight: 800; line-height: 1.15; color: #FFF7F7; }
+.statement-sub { font-size: 36px; line-height: 1.4; color: #FFE3E7; margin-top: 40px; }
+
+/* chuyển động */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.card, .fig, .stat { animation: rise 520ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+/* trình chiếu */
+html, body { margin: 0; height: 100%; background: #0B1730; overflow: hidden; }
+#khung { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#san { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; }
+#san > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#san > section:not(.hien) { display: none; }
+aside { display: none; }
+.pg::after { content: none; }
+/* in ra PDF: mỗi slide một trang */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #khung { position: static; display: block; }
+  #san { width: auto; height: auto; transform: none !important; }
+  #san > section, #san > section:not(.hien) { position: relative; display: flex; break-after: page; }
+  .card, .fig, .stat { animation: none; }
+}
+</style>
+</head>
+<body>
+<!-- Mũi tên phải / Space / click nửa phải: slide sau. Mũi tên trái / click nửa trái: slide trước. F: toàn màn hình. -->
+<div id="khung"><div id="san">
+<section id="cover" class="deep">
+<p class="eyebrow light">TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ TP.HCM · INTRODUCTION TO DATA SCIENCE</p>
+<div class="cover-main">
+<h1>So sánh GMM, Gaussian Naive Bayes và AdaBoost</h1>
+<p class="cover-sub">trong phân loại khối u vú lành tính và ác tính trên bộ dữ liệu Breast Cancer Wisconsin (Diagnostic)</p>
+<div class="pills">
+<p class="pill gmm">GMM · học không giám sát</p>
+<p class="pill nb">Gaussian Naive Bayes · học có giám sát</p>
+<p class="pill ada">AdaBoost · học có giám sát</p>
+</div>
+</div>
+<div class="cover-foot">
+<div><p class="cf-lbl">Giảng viên hướng dẫn</p><p class="cf-val">ThS. Huỳnh Lê Phú Trung</p></div>
+<div style="flex:1"><p class="cf-lbl">Nhóm thực hiện · [Nhóm số …]</p><p class="cf-val">Trần Quang Sơn · Huỳnh Hoàn Phúc · Đoàn Nguyễn Đăng Khoa</p></div>
+<div><p class="cf-lbl">Học phần</p><p class="cf-val">BIT210V1 · 12/2026</p></div>
+</div>
+<aside>Người trình bày phần mở đầu (đề xuất: Sơn). Chào thầy và các bạn. Nhóm em trình bày đề tài so sánh ba thuật toán: GMM thuộc học không giám sát, Gaussian Naive Bayes và AdaBoost thuộc học có giám sát, trên cùng bộ dữ liệu ung thư vú Wisconsin. Bài gồm 5 phần: bài toán và dữ liệu, ba thuật toán (mỗi bạn phụ trách một thuật toán sẽ trình bày phần của mình), so sánh, và kết luận.</aside>
+</section>
+<section id="bai_toan" class="accent">
+<p class="eyebrow" style="color:#FFE3E7">BÀI TOÁN</p>
+<p class="statement">Bỏ sót một khối u ác tính nguy hiểm hơn nhiều so với báo nhầm một khối u lành tính.</p>
+<p class="statement-sub">Vì vậy, ngoài accuracy, nhóm luôn đếm số ca ác tính bị bỏ sót (âm tính giả).</p>
+<p class="sm" style="color:#FFE3E7;margin-top:56px">Năm 2022 thế giới có khoảng 2,3 triệu ca ung thư vú mới và gần 670 nghìn ca tử vong (Bray et al., 2024).</p>
+<aside>Ung thư vú là ung thư phổ biến nhất ở nữ giới. Hai loại lỗi có hậu quả rất khác nhau: bỏ sót một ca ác tính thì người bệnh bị chậm điều trị, còn báo nhầm một ca lành tính chủ yếu dẫn tới xét nghiệm thêm. Dữ liệu có 37% ca ác tính, nên một mô hình luôn đoán "lành tính" đã đạt accuracy khoảng 63%. Vì vậy ở mọi slide kết quả, nhóm báo cáo kèm recall lớp ác tính và số ca bị bỏ sót.</aside>
+</section>
+<section id="cau_hoi">
+<p class="eyebrow">MỞ ĐẦU</p>
+<h2>Hai câu hỏi, ba thuật toán</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 540px">
+<p class="lbl">CÂU HỎI 1 · KHÔNG CÓ NHÃN</p>
+<p class="lead">Máy tự tách được khối u lành và ác đến mức nào?</p>
+<div class="card gmm" style="--i:1"><h3 class="gmm">GMM</h3><p>Coi dữ liệu là hỗn hợp các phân phối Gauss, học bằng thuật toán EM mà không nhìn nhãn.</p></div>
+</div>
+<div class="col">
+<p class="lbl">CÂU HỎI 2 · CÓ NHÃN</p>
+<p class="lead">Mô hình xác suất đơn giản hay ghép nhiều quy tắc yếu chẩn đoán tốt hơn?</p>
+<div class="row" style="flex:0 0 auto;gap:32px">
+<div class="card nb" style="--i:2;flex:1"><h3 class="nb">Gaussian Naive Bayes</h3><p>Định lý Bayes, giả định các đặc trưng độc lập khi đã biết lớp.</p></div>
+<div class="card ada" style="--i:3;flex:1"><h3 class="ada">AdaBoost</h3><p>Ghép 100 câu hỏi “đặc trưng ≤ ngưỡng”, câu sau sửa lỗi câu trước.</p></div>
+</div>
+</div>
+</div>
+<p class="note">Sợi chỉ nối ba thuật toán: GMM và Naive Bayes cùng mô tả dữ liệu bằng phân phối Gauss, một bên không có nhãn, một bên có nhãn; AdaBoost không giả định dạng phân phối nào.</p>
+<div class="footer"><p class="ft">Phân loại khối u vú · GMM · Naive Bayes · AdaBoost</p><p class="ft pg">3</p></div>
+<aside>Học phần có cả học có giám sát và không giám sát, nên nhóm đặt hai câu hỏi. Câu 1: nếu không có nhãn, máy tự tách được khối u lành và ác đến đâu; thuật toán trả lời là GMM. Câu 2: khi có nhãn, một mô hình xác suất đơn giản (Naive Bayes) hay một mô hình ghép nhiều quy tắc yếu (AdaBoost) chẩn đoán tốt hơn. GMM và Naive Bayes đều dùng phân phối Gauss, nên so sánh hai thuật toán này cho thấy vai trò của nhãn; AdaBoost là cách tiếp cận hoàn toàn khác.</aside>
+</section>
+<section id="du_lieu">
+<p class="eyebrow">MỞ ĐẦU · DỮ LIỆU</p>
+<h2>Breast Cancer Wisconsin: 569 khối u, 30 đặc trưng</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 560px;gap:28px">
+<div class="stat" style="--i:1"><p class="big">569</p><p class="lbl">khối u, mỗi khối là một ảnh chọc hút kim nhỏ (FNA) đã số hóa</p></div>
+<div class="stat" style="--i:2"><p class="big">30</p><p class="lbl">đặc trưng = 10 đại lượng của nhân tế bào × 3 cách tóm tắt: mean, error, worst</p></div>
+<div class="stat" style="--i:3"><p class="big red">37,3%</p><p class="lbl">ác tính: 212 ác tính, 357 lành tính</p></div>
+</div>
+<div class="col">
+<div class="fig" style="--i:2"><img src="hinh/eda_phan_bo.png" alt="Phân bố của sáu đặc trưng tách theo lớp ác tính và lành tính" style="width:990px;height:524px;object-fit:contain"></div>
+<p class="sm">Hai lớp tách rõ ở kích thước và độ lõm. 22/30 đặc trưng lệch phải; 21/435 cặp đặc trưng có |r| &gt; 0,9 (bán kính và chu vi: r = 0,998).</p>
+</div>
+</div>
+<div class="footer"><p class="ft">Nguồn: Street et al. (1993); Wolberg et al. (1995); notebook 00</p><p class="ft pg">4</p></div>
+<aside>Mỗi khối u là một ảnh chụp tế bào lấy bằng kim nhỏ. Trên ảnh, đường viền từng nhân tế bào được đo 10 đại lượng như bán kính, kết cấu, chu vi, diện tích, độ lõm. Mỗi đại lượng tóm tắt 3 cách: trung bình (mean), sai số chuẩn (error) và trung bình 3 giá trị lớn nhất (worst), thành 30 đặc trưng. Nhãn 0 là ác tính, 1 là lành tính. Ở hình, khối u ác tính có nhân to hơn và lõm nhiều hơn. Hai điều cần nhớ cho phần sau: nhiều đặc trưng lệch phải, nên giả định Gauss chỉ đúng gần đúng; và các đặc trưng tương quan rất mạnh, nên giả định độc lập của Naive Bayes bị vi phạm rõ.</aside>
+</section>
+<section id="quy_trinh">
+<p class="eyebrow">MỞ ĐẦU · TIỀN XỬ LÝ</p>
+<h2>Một quy trình dùng chung cho cả ba thuật toán</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 600px">
+<ul>
+<li><b>Sạch:</b> không thiếu, không trùng. 13 khối u có độ lõm bằng 0 đều lành tính: số đo thật, giữ nguyên.</li>
+<li><b>Ngoại lai (IQR):</b> 171 mẫu, trong đó 114 là ác tính. Phần lớn là ca ác tính điển hình, nên <b>giữ toàn bộ</b>.</li>
+<li><b>Chia một lần</b> 80/20, stratify: train 455 mẫu (170 ác), test 114 mẫu (42 ác).</li>
+<li><b>Chuẩn hóa</b> (fit trên train) chỉ cho GMM; Naive Bayes và AdaBoost dùng dữ liệu gốc.</li>
+</ul>
+</div>
+<div class="col">
+<div class="fig" style="--i:1"><img src="hinh/quy_trinh.png" alt="Sơ đồ quy trình: dữ liệu WDBC qua notebook 00 chia thành tập train và tập test; ba notebook GMM, Gaussian Naive Bayes, AdaBoost học trên train và dự đoán trên test; notebook 04 so sánh" style="width:980px;height:547px;object-fit:contain"></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 00 → 01, 02, 03 → 04 so sánh</p><p class="ft pg">5</p></div>
+<aside>Trước khi xử lý, nhóm kiểm tra dữ liệu: không có giá trị thiếu, không có dòng trùng, và 13 khối u có độ lõm bằng 0 đều là lành tính, tức đường viền trơn, là số đo thật. Theo quy tắc IQR có 171 mẫu ngoại lai, nhưng 114 mẫu là ác tính, chiếm 54% số ca ác tính; bỏ chúng đi là bỏ chính thông tin cần học, nên nhóm giữ toàn bộ. Dữ liệu được chia đúng một lần, có phân tầng, nên cả ba thuật toán được đánh giá trên cùng 114 mẫu test. Tham số được chọn bằng kiểm định chéo 5 fold trên tập train; tập test chỉ dùng một lần ở bước cuối. GMM dùng dữ liệu chuẩn hóa vì bước khởi tạo bằng K-Means phụ thuộc thang đo.</aside>
+</section>
+<section id="gmm_y_tuong">
+<p class="eyebrow gmm">01 · GMM · HỌC KHÔNG GIÁM SÁT</p>
+<h2>Dữ liệu là hỗn hợp của nhiều phân phối Gauss</h2>
+<div class="row mid" style="flex:0 0 auto;gap:48px">
+<img src="hinh/ct_gmm.png" alt="Công thức GMM: p(x) bằng tổng theo k của pi k nhân N của x với tâm mu k và hiệp phương sai Sigma k" style="width:470px;height:122px;object-fit:contain">
+<p style="flex:1">π: tỉ lệ của cụm · μ: tâm cụm · Σ: hình dạng elip của cụm. Mỗi điểm thuộc mọi cụm với một xác suất (gán mềm), khác K-Means chỉ gán vào một cụm.</p>
+</div>
+<div class="fig" style="--i:1;margin-top:24px"><img src="hinh/gmm_hon_hop.png" alt="Trái: hỗn hợp hai Gauss trên 10 điểm của ví dụ tính tay. Phải: GMM hai cụm trên đặc trưng worst_concave_points của 455 khối u" style="width:1400px;height:420px;object-fit:contain"></div>
+<p class="sm" style="margin-top:12px">Phải: chỉ với một đặc trưng, GMM tìm được hai cụm có trọng số 0,62 và 0,38, sát tỉ lệ lành/ác thật (62,6% và 37,4%), mà không dùng nhãn.</p>
+<div class="footer"><p class="ft">Nguồn: Bishop (2006); notebook 01</p><p class="ft pg">6</p></div>
+<aside>Người trình bày phần GMM (đề xuất: Sơn). GMM giả định dữ liệu sinh ra từ K nhóm ẩn, mỗi nhóm là một phân phối Gauss. Mật độ của một điểm là tổng có trọng số của K hình chuông. Hình bên trái là ví dụ 10 điểm nhóm dùng để tính tay. Hình bên phải là dữ liệu thật: chỉ với đặc trưng worst_concave_points, phân bố đã có hai "ngọn đồi" chồng lên nhau, và GMM tìm được hai cụm với tỉ lệ 0,62 và 0,38, rất gần tỉ lệ lành và ác thật, dù không nhìn thấy nhãn. Khác K-Means, mỗi điểm thuộc mọi cụm với một xác suất.</aside>
+</section>
+<section id="gmm_em">
+<p class="eyebrow gmm">01 · GMM</p>
+<h2>Thuật toán EM: đoán nhóm, rồi cập nhật tham số</h2>
+<div class="row" style="flex:0 0 auto;gap:32px">
+<div class="card gmm" style="--i:1;flex:1;display:flex;gap:24px;align-items:center">
+<div style="flex:1"><h3 class="gmm">Bước E</h3><p>Với tham số hiện tại, tính xác suất mỗi điểm thuộc mỗi cụm.</p></div>
+<img src="hinh/ct_gamma.png" alt="Công thức bước E: gamma ik bằng pi k nhân N của x i chia cho tổng theo j" style="width:316px;height:127px;object-fit:contain">
+</div>
+<div class="card gmm" style="--i:2;flex:1;display:flex;gap:24px;align-items:center">
+<div style="flex:1"><h3 class="gmm">Bước M</h3><p>Tính lại π, μ, Σ bằng trung bình có trọng số γ.</p></div>
+<img src="hinh/ct_mu.png" alt="Công thức bước M: mu k bằng tổng gamma ik nhân x i chia cho tổng gamma ik" style="width:173px;height:142px;object-fit:contain">
+</div>
+</div>
+<div class="fig" style="--i:3;margin-top:24px"><img src="hinh/gmm_em_tinh_tay.png" alt="EM trên 10 điểm một chiều: khởi tạo, sau một vòng và khi hội tụ" style="width:1150px;height:267px;object-fit:contain"></div>
+<p class="sm" style="margin-top:12px">Log-likelihood không giảm sau mỗi vòng nên EM luôn hội tụ, nhưng chỉ tới cực đại địa phương: chạy 10 lần khởi tạo (n_init = 10) và giữ nghiệm tốt nhất.</p>
+<div class="footer"><p class="ft">Nguồn: Dempster, Laird &amp; Rubin (1977); notebook 01</p><p class="ft pg">7</p></div>
+<aside>Không có nhãn nên không tính trực tiếp được trung bình của từng nhóm. EM giải bằng cách lặp hai bước. Bước E: với tham số đang có, tính xác suất gamma để mỗi điểm thuộc mỗi cụm, đây là định lý Bayes. Bước M: coi gamma là "phần" của điểm thuộc cụm, rồi tính lại tỉ lệ, tâm và hiệp phương sai bằng trung bình có trọng số. Hình là ví dụ 10 điểm: từ khởi tạo, sau một vòng hai hình chuông đã dịch về hai nhóm điểm, vài vòng sau thì hội tụ. Ví dụ tự viết này cho kết quả trùng với scikit-learn. Lưu ý: EM chỉ đảm bảo tới cực đại địa phương, nên phải chạy nhiều lần khởi tạo.</aside>
+</section>
+<section id="gmm_chon">
+<p class="eyebrow gmm">01 · GMM</p>
+<h2>Chọn kiểu hiệp phương sai và số cụm</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 760px">
+<table>
+<tr class="h"><th style="width:46%">Mô hình (2 cụm)</th><th style="text-align:right">Số tham số</th><th style="text-align:right">ARI</th></tr>
+<tr><td>GMM spherical</td><td style="text-align:right">63</td><td style="text-align:right">0,573</td></tr>
+<tr class="z"><td>GMM diag</td><td style="text-align:right">121</td><td style="text-align:right">0,671</td></tr>
+<tr><td>GMM tied</td><td style="text-align:right">526</td><td style="text-align:right">0,698</td></tr>
+<tr class="hl"><td>GMM full (chọn)</td><td style="text-align:right">991</td><td style="text-align:right">0,760</td></tr>
+<tr class="z"><td>K-Means</td><td style="text-align:right">60</td><td style="text-align:right">0,654</td></tr>
+</table>
+<div class="card flat" style="--i:1">
+<img src="hinh/ct_bic.png" alt="Công thức BIC bằng trừ 2 lần log-likelihood cộng p nhân ln N" style="width:348px;height:58px;object-fit:contain">
+<p style="margin-top:12px">BIC = mức khớp + phạt số tham số, không cần nhãn. Full có BIC thấp nhất ở mọi số cụm; 2 cụm tốt nhất khi khởi tạo bằng K-Means.</p>
+<p class="note">Khởi tạo kỹ hơn thì BIC lại ưa 3–4 cụm: “full tốt nhất” là vững, “đúng 2 cụm” thì không.</p>
+</div>
+</div>
+<div class="col">
+<div class="fig" style="--i:2"><img src="hinh/gmm_cum_mem_2d.png" alt="GMM full hai cụm trên hai đặc trưng worst_radius và worst_concave_points đã chuẩn hóa: màu là xác suất thuộc cụm ác tính, elip là hai cụm" style="width:780px;height:569px;object-fit:contain"></div>
+</div>
+</div>
+<div class="footer"><p class="ft">ARI: Hubert &amp; Arabie (1985) · BIC: Schwarz (1978) · notebook 01</p><p class="ft pg">8</p></div>
+<aside>Tham số covariance_type quyết định hình dạng cụm. Spherical là hình cầu, diag là elip nằm dọc theo trục, tied là elip xoay nhưng mọi cụm cùng hình dạng, full là mỗi cụm một elip xoay riêng. Kích thước và độ lõm tương quan mạnh nên mỗi lớp có dạng elip nghiêng: cụm càng linh hoạt thì càng khớp nhãn, ARI tăng từ 0,573 lên 0,760, còn K-Means chỉ 0,654. ARI chỉ dùng nhãn để đánh giá sau. Để chọn mà không cần nhãn, nhóm dùng BIC: full có BIC thấp nhất. Khi tăng từ 1 lên 2 cụm, phần khớp dữ liệu giảm 7 063 trong khi phạt chỉ tăng 3 035. Nhưng nếu chạy EM kỹ hơn với 20 khởi tạo ngẫu nhiên thì 3 và 4 cụm lại có BIC thấp hơn, nên nhóm giữ 2 cụm vì mục tiêu là so sánh với bài toán hai lớp. Hình bên phải: elip ác tính rộng, elip lành tính gọn.</aside>
+</section>
+<section id="gmm_kq" class="mist">
+<p class="eyebrow gmm">01 · GMM · KẾT QUẢ</p>
+<h2>Không dùng nhãn mà vẫn đúng 93%</h2>
+<div class="grid4" style="flex:0 0 auto">
+<div class="stat" style="--i:1"><p class="big gmm">93,0%</p><p class="lbl">accuracy trên test (CV 5 fold: 93,2% ± 2,0%)</p></div>
+<div class="stat" style="--i:2"><p class="big gmm">3/42</p><p class="lbl">ca ác tính bị bỏ sót (recall 92,9%)</p></div>
+<div class="stat" style="--i:3"><p class="big gmm">5/72</p><p class="lbl">ca lành tính bị báo nhầm</p></div>
+<div class="stat" style="--i:4"><p class="big gmm">0,736</p><p class="lbl">ARI giữa cụm và nhãn trên test</p></div>
+</div>
+<div class="row top" style="margin-top:20px">
+<div class="fig" style="--i:5;flex:0 0 720px"><img src="hinh/gmm_cuc_dai_dia_phuong.png" alt="30 lần khởi tạo ngẫu nhiên của EM: log-likelihood trên trục ngang và ARI so với nhãn trên trục dọc; ngôi sao là khởi tạo K-Means với n_init bằng 10" style="width:686px;height:405px;object-fit:contain"></div>
+<div class="col">
+<div class="card gmm" style="--i:6"><h3 class="gmm">Cụm không phải là lớp</h3><p>30 lần khởi tạo cho ARI từ −0,03 đến 0,815; nghiệm có log-likelihood cao nhất chỉ đạt ARI 0,614.</p></div>
+<div class="card gmm" style="--i:7"><h3 class="gmm">Xác suất quá tự tin</h3><p>Ở 30 chiều, không mẫu nào có xác suất thuộc cụm dưới 0,9, kể cả 29 mẫu train bị xếp sai.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 01 và 04</p><p class="ft pg">9</p></div>
+<aside>Sau khi huấn luyện, mỗi cụm được đặt tên theo nhãn chiếm đa số trong cụm trên tập train; nhãn chỉ dùng cho đúng việc đặt tên này. GMM đạt accuracy 93% và chỉ bỏ sót 3 trên 42 ca ác tính, vì ranh giới lành – ác trùng với cấu trúc nổi bật nhất của dữ liệu: khối u to, lõm nhiều so với khối u nhỏ, trơn. Nhưng có hai điểm cần cẩn thận. Một, cụm không phải là lớp: GMM tối ưu mức khớp với dữ liệu chứ không tối ưu mức khớp với nhãn; ở hình, nghiệm có log-likelihood cao nhất lại khớp nhãn kém hơn nghiệm nhóm dùng. Hai, xác suất ở 30 chiều quá tự tin vì mật độ là tích của nhiều thừa số, nên không đọc trực tiếp xác suất này được.</aside>
+</section>
+<section id="nb_bayes">
+<p class="eyebrow nb">02 · GAUSSIAN NAIVE BAYES · HỌC CÓ GIÁM SÁT</p>
+<h2>Định lý Bayes: prior quan trọng không kém bằng chứng</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 720px;gap:28px">
+<img src="hinh/ct_bayes.png" alt="Định lý Bayes: P của y khi biết x bằng P của x khi biết y nhân P của y, chia cho P của x" style="width:406px;height:123px;object-fit:contain">
+<ul>
+<li><b>P(y)</b> prior: tỉ lệ của lớp trước khi xem dữ liệu.</li>
+<li><b>P(x | y)</b> likelihood: dữ liệu x có “hợp” với lớp y không.</li>
+<li><b>P(y | x)</b> posterior: xác suất lớp sau khi đã xem x.</li>
+<li><b>P(x)</b> giống nhau cho mọi lớp, chỉ để chuẩn hóa.</li>
+</ul>
+</div>
+<div class="col">
+<div class="card nb" style="--i:1">
+<h3 class="nb">Ví dụ: xét nghiệm y khoa</h3>
+<p>Bệnh có ở 1% dân số. Xét nghiệm bắt đúng 90% người bệnh, nhưng báo nhầm 9% người khỏe. Một người có kết quả dương tính thì xác suất mắc bệnh là bao nhiêu?</p>
+<div class="formula"><img src="hinh/ct_xet_nghiem.png" alt="0,90 nhân 0,01 chia cho 0,90 nhân 0,01 cộng 0,09 nhân 0,99, bằng 0,009 chia 0,0981, xấp xỉ 9,2 phần trăm" style="width:644px;height:99px;object-fit:contain"></div>
+<p class="lead">Chỉ 9,2%, không phải 90%: bệnh hiếm, nên phần lớn ca dương tính là người khỏe bị báo nhầm.</p>
+</div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 02 · tài liệu lý thuyết 02_gaussian_naive_bayes.md</p><p class="ft pg">10</p></div>
+<aside>Người trình bày phần Naive Bayes (đề xuất: Khoa). Định lý Bayes cho phép tính xác suất của lớp khi đã thấy dữ liệu, từ những thứ dễ ước lượng hơn: tỉ lệ của lớp và khả năng thấy dữ liệu đó nếu mẫu thuộc lớp. Ví dụ xét nghiệm cho thấy trực giác dễ sai: nhiều người đoán 90%, nhưng đáp án chỉ 9,2% vì bệnh rất hiếm. Bài học: xác suất ban đầu quan trọng không kém bằng chứng. Trong bài toán của nhóm, prior là tỉ lệ ác tính 37,4% trên tập train.</aside>
+</section>
+<section id="nb_gia_dinh">
+<p class="eyebrow nb">02 · GAUSSIAN NAIVE BAYES</p>
+<h2>Giả định “ngây thơ”: các đặc trưng độc lập khi đã biết lớp</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 900px;gap:24px">
+<img src="hinh/ct_nb.png" alt="Gaussian Naive Bayes: y mũ bằng argmax theo y của P của y nhân tích 30 mật độ Gauss một chiều với trung bình mu jy và phương sai sigma bình phương jy" style="width:569px;height:117px;object-fit:contain">
+<ul>
+<li>Nhờ giả định độc lập, một phân phối 30 chiều tách thành <b>tích 30 hình chuông một chiều</b>, mỗi lớp một bộ μ, σ² riêng.</li>
+<li><b>Huấn luyện</b> chỉ là tính trung bình và phương sai mỗi cột trong mỗi lớp: 120 số và 2 tỉ lệ lớp, không có vòng lặp tối ưu, khoảng 1 ms.</li>
+<li><b>Không cần chuẩn hóa</b>: mỗi cột có μ, σ² riêng nên đổi đơn vị không đổi kết quả.</li>
+</ul>
+</div>
+<div class="col">
+<div class="fig" style="--i:1"><img src="hinh/nb_ranh_gioi.png" alt="Ranh giới quyết định cong của Gaussian Naive Bayes trên worst_radius và worst_concave_points; elip của hai lớp nằm dọc theo trục" style="width:690px;height:487px;object-fit:contain"></div>
+<p class="sm">Ranh giới là đường cong (bậc hai); elip của mỗi lớp luôn nằm dọc theo trục vì không có hiệp phương sai.</p>
+</div>
+</div>
+<div class="footer"><p class="ft">Nguồn: Domingos &amp; Pazzani (1997); notebook 02</p><p class="ft pg">11</p></div>
+<aside>Bộ phân loại Bayes chọn lớp có xác suất hậu nghiệm lớn nhất. Khó khăn là x có 30 chiều: ước lượng trực tiếp một phân phối 30 chiều cho mỗi lớp cần rất nhiều dữ liệu. Naive Bayes giả định các đặc trưng độc lập khi đã biết lớp, nên chỉ cần nhân 30 xác suất một chiều. Bản Gaussian giả định thêm mỗi xác suất một chiều là một hình chuông. Trong thực tế nhóm tính trên logarit để tránh nhân nhiều số rất nhỏ. Vì mỗi lớp có phương sai riêng nên ranh giới là đường cong, như ở hình. Và vì không có hiệp phương sai, các elip mô tả mỗi lớp luôn nằm dọc theo trục.</aside>
+</section>
+<section id="nb_tinh_tay">
+<p class="eyebrow nb">02 · GAUSSIAN NAIVE BAYES · TÍNH TAY</p>
+<h2>Tính tay trên mẫu test số 11 (thật là ác tính)</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 1000px">
+<table>
+<tr class="h"><th style="width:44%">Đại lượng</th><th style="text-align:right">Ác tính</th><th style="text-align:right">Lành tính</th></tr>
+<tr><td>Prior P(y)</td><td style="text-align:right">170/455 = 0,374</td><td style="text-align:right">285/455 = 0,626</td></tr>
+<tr class="z"><td>mean_radius: μ; σ²</td><td style="text-align:right">17,38; 9,961</td><td style="text-align:right">12,09; 3,107</td></tr>
+<tr><td>P(14,45 ∣ y)</td><td style="text-align:right">0,0821</td><td style="text-align:right">0,0924</td></tr>
+<tr class="z"><td>mean_concave_points: μ; σ²</td><td style="text-align:right">0,0876; 0,001188</td><td style="text-align:right">0,0249; 0,000237</td></tr>
+<tr><td>P(0,0598 ∣ y)</td><td style="text-align:right">8,359</td><td style="text-align:right">1,989</td></tr>
+<tr class="z"><td>Prior × likelihood</td><td style="text-align:right">0,2565</td><td style="text-align:right">0,1151</td></tr>
+<tr class="hl"><td>Posterior P(y ∣ x)</td><td style="text-align:right">0,690</td><td style="text-align:right">0,310</td></tr>
+</table>
+</div>
+<div class="col">
+<div class="card nb" style="--i:1"><p>Chỉ dùng 2 đặc trưng: mean_radius = 14,45 và mean_concave_points = 0,0598.</p></div>
+<div class="card nb" style="--i:2"><p>Bán kính gần như không phân biệt hai lớp (0,082 so với 0,092).</p></div>
+<div class="card nb" style="--i:3"><p>Độ lõm cho mật độ ở lớp ác gấp 4,2 lần, đủ thắng prior đang nghiêng về lành → <b>đoán ác tính, đúng</b>.</p></div>
+</div>
+</div>
+<p class="note">Tính tay trùng với GaussianNB của scikit-learn đến 6 chữ số.</p>
+<div class="footer"><p class="ft">Notebook 02</p><p class="ft pg">12</p></div>
+<aside>Để thấy mô hình làm gì, nhóm tính tay trên một mẫu thật, chỉ với hai đặc trưng. Bước 1: prior là tỉ lệ mỗi lớp trên tập train. Bước 2: với mỗi đặc trưng, lấy trung bình và phương sai của lớp, rồi tính mật độ Gauss tại giá trị của mẫu. Bán kính 14,45 nằm giữa hai lớp nên hai mật độ gần bằng nhau. Độ lõm 0,0598 gần lớp ác hơn nhiều, mật độ gấp 4,2 lần. Bước 3: nhân prior với các mật độ, rồi chia cho tổng để ra posterior: 0,690 cho ác tính. Mẫu này thật sự là ác tính nên mô hình đoán đúng. Lưu ý mật độ có thể lớn hơn 1, ví dụ 8,359, vì đó là mật độ chứ không phải xác suất.</aside>
+</section>
+<section id="nb_kiem_tra">
+<p class="eyebrow nb">02 · GAUSSIAN NAIVE BAYES · KIỂM TRA GIẢ ĐỊNH</p>
+<h2>Giả định bị vi phạm, nhưng “sửa” không giúp nhiều</h2>
+<table>
+<tr class="h"><th style="width:58%">Biến thể (kiểm định chéo 5 fold trên train)</th><th style="text-align:right">Accuracy</th><th style="text-align:right">Recall ác tính</th></tr>
+<tr><td>30 cột gốc (mô hình cuối)</td><td style="text-align:right">94,1%</td><td style="text-align:right">90,0%</td></tr>
+<tr class="z"><td>Biến đổi log1p (sửa giả định Gauss)</td><td style="text-align:right">95,2%</td><td style="text-align:right">92,4%</td></tr>
+<tr class="hl"><td>Bỏ cột tương quan, còn 21 cột (sửa giả định độc lập)</td><td style="text-align:right">91,4%</td><td style="text-align:right">86,5%</td></tr>
+<tr class="z"><td>Bỏ ngoại lai IQR khi huấn luyện</td><td style="text-align:right">93,9%</td><td style="text-align:right">97,1%</td></tr>
+</table>
+<div class="grid3" style="margin-top:28px">
+<div class="card nb" style="--i:1"><h3 class="nb">Gauss</h3><p>log1p giảm số cột lệch mạnh từ 22 xuống 15. Tăng 1,1 điểm, nhỏ hơn dao động giữa các fold; trên test cho đúng cùng dự đoán.</p></div>
+<div class="card nb" style="--i:2"><h3 class="nb">Độc lập</h3><p>Bỏ cột tương quan làm mô hình <b>kém đi</b>: các cột bị bỏ lại tách lớp tốt nhất (dùng riêng: 86,5% so với 72,3%).</p></div>
+<div class="card nb" style="--i:3"><h3 class="nb">Ngoại lai</h3><p>Accuracy gần như giữ nguyên nhưng đổi cân bằng: recall ác tính tăng lên 97,1%, recall lành tính giảm từ 96,5% xuống 91,9%.</p></div>
+</div>
+<div class="footer"><p class="ft">Notebook 02 · Domingos &amp; Pazzani (1997)</p><p class="ft pg">13</p></div>
+<aside>Nhóm kiểm tra ba câu hỏi bằng kiểm định chéo trên tập train. Một, giả định Gauss: lấy log1p làm phân phối cân đối hơn, accuracy tăng từ 94,1 lên 95,2%, nhưng mức tăng nhỏ hơn độ dao động giữa các fold, và trên test cho cùng dự đoán, nên mô hình cuối không dùng log1p. Hai, giả định độc lập: bỏ 9 cột để không còn cặp nào tương quan trên 0,9 thì accuracy lại giảm xuống 91,4%, vì các cột bị bỏ như worst_perimeter, worst_radius, worst_area là những cột tách lớp tốt nhất. Đây đúng là kết luận của Domingos và Pazzani: Naive Bayes vẫn phân loại tốt dù giả định sai. Hệ quả rõ nhất của vi phạm là xác suất bị đẩy về gần 0 hoặc 1. Ba, bỏ ngoại lai: recall ác tính tăng từ 90,0 lên 97,1% nhưng recall lành tính giảm từ 96,5 xuống 91,9%.</aside>
+</section>
+<section id="nb_kq" class="mist">
+<p class="eyebrow nb">02 · GAUSSIAN NAIVE BAYES · KẾT QUẢ</p>
+<h2>122 tham số, giả định sai rõ ràng, vẫn đúng gần 94%</h2>
+<div class="grid4" style="flex:0 0 auto">
+<div class="stat" style="--i:1"><p class="big nb">93,9%</p><p class="lbl">accuracy trên test (CV 5 fold: 94,1% ± 2,8%)</p></div>
+<div class="stat" style="--i:2"><p class="big nb">4/42</p><p class="lbl">ca ác tính bị bỏ sót (recall 90,5%)</p></div>
+<div class="stat" style="--i:3"><p class="big nb">3/72</p><p class="lbl">ca lành tính bị báo nhầm</p></div>
+<div class="stat" style="--i:4"><p class="big nb">0,988</p><p class="lbl">AUC, cao nhất trong 3 mô hình</p></div>
+</div>
+<div class="grid3" style="margin-top:40px">
+<div class="card nb" style="--i:5"><h3 class="nb">Sai mà rất tự tin</h3><p>P(ác tính) mô hình gán cho 4 ca bị bỏ sót: 0,0000 · 0,0000 · 0,0001 · 0,0989.</p></div>
+<div class="card nb" style="--i:6"><h3 class="nb">Xếp hạng tốt</h3><p>AUC cao: thứ tự điểm số đáng tin. Nhưng xác suất bị đẩy về gần 0 hoặc 1, không đọc như xác suất thật.</p></div>
+<div class="card nb" style="--i:7"><h3 class="nb">Nhanh và ổn định</h3><p>Huấn luyện khoảng 1 ms. Test (93,9%) sát CV (94,1%): không overfit.</p></div>
+</div>
+<div class="footer"><p class="ft">Notebook 02 và 04</p><p class="ft pg">14</p></div>
+<aside>Mô hình cuối dùng GaussianNB với tham số mặc định trên 30 cột gốc, cùng dữ liệu với GMM và AdaBoost. Trên test: đúng 93,9%, bỏ sót 4 trên 42 ca ác tính, báo nhầm 3 trên 72 ca lành tính. Điểm CV gần điểm test nên mô hình không overfit, đúng như dự đoán với chỉ 122 tham số. Điểm đáng chú ý là cách mô hình sai: ba trong bốn ca bị bỏ sót được gán xác suất ác tính gần bằng 0. Lý do là các đặc trưng trùng thông tin như bán kính, chu vi, diện tích được nhân vào như những bằng chứng riêng biệt, nên posterior bị đẩy về 0 hoặc 1. Dù vậy AUC 0,988 là cao nhất trong ba mô hình: xác suất dùng để xếp hạng được, nhưng không nên đọc như xác suất thật.</aside>
+</section>
+<section id="ada_y_tuong">
+<p class="eyebrow ada">03 · ADABOOST · HỌC CÓ GIÁM SÁT</p>
+<h2>Nhiều câu hỏi đơn giản, câu sau sửa lỗi câu trước</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 740px">
+<div class="fig" style="--i:1"><img src="hinh/ada_y_tuong.png" alt="Mỗi khối u mang một quả cân; khối u bị đoán sai có quả cân to hơn. Câu hỏi 1, 2, 3 nối tiếp nhau, câu sau sửa lỗi câu trước" style="width:708px;height:255px;object-fit:contain"></div>
+<ul>
+<li>Mỗi “câu hỏi” là một <b>stump</b>: cây quyết định chỉ tách 1 lần, so một đặc trưng với một ngưỡng.</li>
+<li>Mỗi khối u mang một <b>quả cân</b>; khối u bị đoán sai thì nặng lên, nên câu hỏi sau tập trung vào chúng.</li>
+<li>Cuối cùng các câu hỏi <b>bỏ phiếu</b>; câu nào chính xác hơn thì phiếu to hơn.</li>
+</ul>
+</div>
+<div class="col">
+<div class="fig" style="--i:2"><img src="hinh/ada_stump.png" alt="455 khối u của tập train xếp theo worst_radius với ngưỡng 16,8: nhánh có gồm 304 khối u đoán lành, trong đó 27 ác tính bị bỏ sót; nhánh không gồm 151 khối u đoán ác, trong đó 8 lành tính bị báo nhầm" style="width:852px;height:387px;object-fit:contain"></div>
+<div class="card ada" style="--i:3"><p>Stump tốt nhất: <b>worst_radius ≤ 16,795</b>. Trên tập train nó bỏ sót 27/170 ca ác tính. Kiểm định chéo: accuracy 90,3%, recall ác tính chỉ 82,9%.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Freund &amp; Schapire (1997) · notebook 03</p><p class="ft pg">15</p></div>
+<aside>Người trình bày phần AdaBoost (đề xuất: Phúc). Khác hai mô hình trước, AdaBoost không giả định dữ liệu có dạng phân phối nào. Nó ghép nhiều bộ phân loại rất yếu, ở đây là stump, tức cây quyết định chỉ hỏi đúng một câu: đặc trưng này có nhỏ hơn ngưỡng không. Hình bên phải là stump tốt nhất khi chỉ được hỏi một câu: bán kính lớn nhất có nhỏ hơn hoặc bằng 16,795 không. Câu hỏi này đã đúng khoảng 90%, nhưng bỏ sót 27 ca ác tính có kích thước nhỏ. Ý tưởng của AdaBoost: gắn cho mỗi khối u một quả cân. Khối u bị đoán sai thì quả cân nặng lên, nên câu hỏi tiếp theo buộc phải chú ý đến chúng. Cuối cùng mọi câu hỏi cùng bỏ phiếu, câu nào chính xác hơn thì phiếu to hơn.</aside>
+</section>
+<section id="ada_bon_buoc">
+<p class="eyebrow ada">03 · ADABOOST · THUẬT TOÁN</p>
+<h2>Bốn bước, lặp lại 100 lần, rồi bỏ phiếu</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 880px">
+<div class="fig" style="--i:1"><img src="hinh/ada_bon_buoc.png" alt="Vòng lặp 4 bước: 1 quả cân bằng nhau, 2 tìm câu hỏi sai ít trọng lượng nhất, 3 tính alpha, 4 đổi quả cân, quay lại bước 2 và lặp 100 lần; bước 5 tất cả cùng bỏ phiếu" style="width:848px;height:431px;object-fit:contain"></div>
+<p>ε = 0,5 (đoán bừa) thì α = 0: câu hỏi không có tiếng nói. ε càng nhỏ, α càng lớn.</p>
+</div>
+<div class="col" style="gap:16px">
+<div><p class="sm"><b>2 · Sai số ε</b>: tổng quả cân của các mẫu bị đoán sai</p><img src="hinh/ct_epsilon.png" alt="epsilon t bằng tổng w i trên các mẫu i mà h t của x i khác y i" style="width:238px;height:81px;object-fit:contain"></div>
+<div><p class="sm"><b>3 · Độ to phiếu α</b></p><img src="hinh/ct_alpha.png" alt="alpha t bằng một phần hai nhân ln của 1 trừ epsilon t chia epsilon t" style="width:226px;height:99px;object-fit:contain"></div>
+<div><p class="sm"><b>4 · Đổi quả cân</b>: sai thì nặng lên, đúng thì nhẹ đi; Z chuẩn hóa tổng về 1</p><img src="hinh/ct_cap_nhat_w.png" alt="w i được thay bằng w i nhân e mũ trừ alpha t y i h t của x i, chia Z t" style="width:267px;height:107px;object-fit:contain"></div>
+<div><p class="sm"><b>5 · Bỏ phiếu</b>: nhãn và câu trả lời mã hóa thành −1 / +1</p><img src="hinh/ct_bo_phieu.png" alt="H của x bằng dấu của tổng từ t bằng 1 đến T của alpha t nhân h t của x" style="width:382px;height:99px;object-fit:contain"></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Freund &amp; Schapire (1997) · notebook 03 · tài liệu lý thuyết 03_adaboost.md</p><p class="ft pg">16</p></div>
+<aside>Bước 1: mọi khối u có quả cân bằng nhau, 1 chia N. Bước 2: thử mọi đặc trưng và mọi ngưỡng, chọn stump có tổng quả cân của các mẫu bị đoán sai nhỏ nhất; tổng đó là sai số epsilon. Bước 3: tính độ to phiếu alpha. Nếu epsilon bằng 0,5, tức đoán bừa, thì alpha bằng 0. Epsilon càng nhỏ thì alpha càng lớn. Bước 4: đổi quả cân. Vì nhãn y và câu trả lời h đều mã hóa thành trừ 1 và cộng 1, tích y nhân h bằng cộng 1 khi đoán đúng và trừ 1 khi đoán sai. Nên mẫu đúng được nhân với e mũ trừ alpha, nhẹ đi; mẫu sai được nhân với e mũ alpha, nặng lên; rồi chia cho Z để tổng quả cân lại bằng 1. Quay lại bước 2, lặp 100 lần. Cuối cùng 100 stump bỏ phiếu, mỗi phiếu nhân với alpha của nó. scikit-learn dùng alpha gấp đôi công thức này nhưng kết quả phân loại không đổi.</aside>
+</section>
+<section id="ada_tinh_tay">
+<p class="eyebrow ada">03 · ADABOOST · TÍNH TAY</p>
+<h2>Tính tay một vòng trên 10 khối u</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 784px">
+<ul>
+<li><b>Bước 1.</b> 10 khối u, mỗi khối quả cân 0,1.</li>
+<li><b>Bước 2.</b> Stump tốt nhất: worst_radius ≤ 15,01. Sai 2 khối: một ca ác tính nhỏ (13,24) và một ca lành tính lớn (16,46), nên ε = 0,1 + 0,1 = 0,2.</li>
+<li><b>Bước 3.</b> Độ to phiếu:<br><img src="hinh/ct_alpha_so.png" alt="alpha bằng một phần hai ln của 1 trừ 0,2 chia 0,2, bằng một phần hai ln 4, bằng ln 2, xấp xỉ 0,69" style="width:547px;height:99px;object-fit:contain"></li>
+<li><b>Bước 4.</b> Khối đúng nhân 0,5, khối sai nhân 2, rồi chia Z = 0,8: khối đúng còn 0,0625, khối sai lên 0,25 (gấp 4).</li>
+</ul>
+</div>
+<div class="col">
+<div class="fig" style="--i:1"><img src="hinh/ada_cap_nhat.png" alt="10 khối u xếp theo worst_radius tăng dần; 8 khối đoán đúng có quả cân 0,0625, 2 khối đoán sai ở 13,24 và 16,46 có quả cân 0,25" style="width:808px;height:333px;object-fit:contain"></div>
+<div class="card ada" style="--i:2"><h3 class="ada">Cân bằng</h3><p>Nhóm sai 2 × 0,25 = 0,5, bằng nhóm đúng 8 × 0,0625. Với quả cân mới, stump vừa rồi chỉ như đoán bừa, nên vòng sau buộc phải hỏi câu khác.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 03 · stump của scikit-learn chọn cùng ngưỡng 15,01</p><p class="ft pg">17</p></div>
+<aside>Nhóm lấy 10 khối u từ tập train để tính tay một vòng. Ban đầu mỗi khối nặng 0,1. Stump tốt nhất hỏi bán kính lớn nhất có nhỏ hơn hoặc bằng 15,01 không, và sai 2 khối: một ca ác tính nhỏ và một ca lành tính lớn. Không ngưỡng nào tách hoàn hảo vì hai mẫu này nằm ở vùng chồng lấn. Sai số epsilon là tổng quả cân của 2 khối sai, bằng 0,2. Độ to phiếu alpha bằng ln 2, khoảng 0,69. Khi đổi quả cân, khối đúng nhân e mũ trừ alpha, tức 0,5; khối sai nhân e mũ alpha, tức 2; rồi chia cho tổng Z bằng 0,8. Kết quả: khối sai nặng gấp 4 lần khối đúng, và tổng quả cân của nhóm sai đúng bằng một nửa. Tức là với quả cân mới, stump cũ chỉ còn như đoán bừa, nên vòng sau phải tìm câu hỏi khác. Stump của scikit-learn trên đúng 10 mẫu này chọn cùng ngưỡng.</aside>
+</section>
+<section id="ada_bo_phieu">
+<p class="eyebrow ada">03 · ADABOOST · BỎ PHIẾU</p>
+<h2>Một câu hỏi sai, cả hội đồng vẫn đúng</h2>
+<div class="fig" style="--i:1;flex:0 0 auto"><img src="hinh/ada_bo_phieu.png" alt="Khối u số 2 của tập test, thật là ác tính: worst_radius 16,01, worst_concave_points 0,152, worst_texture 32,94. Câu 1 hỏi bán kính nhỏ hơn hoặc bằng 16,8, bầu lành với alpha 1,24, sai. Câu 2 hỏi độ lõm, bầu ác với alpha 0,87. Câu 3 hỏi kết cấu, bầu ác với alpha 0,90. Sau 100 câu hỏi: ác 24,79, lành 12,64, ác tính thắng" style="width:1400px;height:510px;object-fit:contain"></div>
+<p style="margin-top:24px">Câu 1 có phiếu to nhất nhưng bầu sai; câu 2 và câu 3 cộng lại 0,87 + 0,90 = 1,77 &gt; 1,24. Sau 100 câu: <b>ác 24,79 so với lành 12,64</b>.</p>
+<div class="footer"><p class="ft">Notebook 03 · α theo công thức ½ ln((1 − ε)/ε)</p><p class="ft pg">18</p></div>
+<aside>Đây là cách mô hình đã huấn luyện ra quyết định cho một mẫu thật trong tập test: khối u số 2, thật là ác tính. Bán kính lớn nhất 16,01, hơi nhỏ so với ca ác tính điển hình, nên câu hỏi đầu tiên, câu có phiếu to nhất, bầu lành tính và sai. Nhưng câu 2 hỏi về độ lõm và câu 3 hỏi về kết cấu đều bầu ác tính; chỉ riêng hai câu này đã cộng được 1,77, lớn hơn 1,24 của câu 1. Cộng đủ 100 câu, phía ác tính được 24,79, phía lành tính 12,64, nên mô hình đoán ác tính, đúng. Đây là ý chính của AdaBoost: mỗi câu hỏi yếu, nhưng chúng sửa lỗi cho nhau.</aside>
+</section>
+<section id="ada_tham_so">
+<p class="eyebrow ada">03 · ADABOOST · CHỌN THAM SỐ</p>
+<h2>Chọn tham số bằng kiểm định chéo trên train</h2>
+<div class="fig" style="--i:1;flex:0 0 auto"><img src="hinh/ada_tham_so.png" alt="Accuracy và recall ác tính trong kiểm định chéo 5 fold theo số stump 1, 5, 10, 25, 50, 100, 200, 400 với learning_rate 0,1, 0,5 và 1,0; đỉnh ở 100 stump với learning_rate 1,0" style="width:1120px;height:351px;object-fit:contain"></div>
+<div class="grid3" style="margin-top:28px">
+<div class="card ada" style="--i:2"><h3 class="ada">Số stump</h3><p>Tăng nhanh tới 25 stump (90,3% → 96,5%), đạt đỉnh ở khoảng 100 stump.</p></div>
+<div class="card ada" style="--i:3"><h3 class="ada">learning_rate</h3><p>Nhỏ thì cần nhiều stump hơn: với 0,1, tới 400 stump vẫn còn tăng.</p></div>
+<div class="card ada" style="--i:4"><h3 class="ada">Chọn</h3><p><b>100 stump, learning_rate 1,0</b>: CV 98,0%, recall ác tính 95,9%.</p></div>
+</div>
+<div class="footer"><p class="ft">Notebook 03 · lưới 8 × 3 tham số, CV 5 fold</p><p class="ft pg">19</p></div>
+<aside>AdaBoost có hai tham số chính: số stump và learning_rate, tức hệ số nhân vào alpha của mỗi stump. Nhóm thử 8 mức số stump và 3 mức learning_rate, mỗi cặp đánh giá bằng kiểm định chéo 5 fold trên tập train. Accuracy tăng nhanh nhất trong khoảng 1 đến 25 stump, đạt đỉnh ở khoảng 100. Với learning_rate nhỏ, mỗi stump đóng góp ít nên cần nhiều stump hơn mới đạt cùng mức. Cặp tốt nhất là 100 stump với learning_rate 1,0. Vài cặp đứng sau chỉ kém 0,2 đến 0,7 điểm, nhỏ hơn độ dao động giữa các fold, nên thật ra các cặp tốt nhất gần như ngang nhau. Quan trọng: tham số được chọn hoàn toàn trên tập train; tập test chỉ dùng một lần ở cuối.</aside>
+</section>
+<section id="ada_kq" class="mist">
+<p class="eyebrow ada">03 · ADABOOST · KẾT QUẢ</p>
+<h2>100 stump: báo nhầm ít nhất trong ba mô hình</h2>
+<div class="grid4" style="flex:0 0 auto">
+<div class="stat" style="--i:1"><p class="big ada">95,6%</p><p class="lbl">accuracy trên test (CV 5 fold: 98,0% ± 2,1%)</p></div>
+<div class="stat" style="--i:2"><p class="big ada">4/42</p><p class="lbl">ca ác tính bị bỏ sót (recall 90,5%)</p></div>
+<div class="stat" style="--i:3"><p class="big ada">1/72</p><p class="lbl">ca lành tính bị báo nhầm (specificity 98,6%)</p></div>
+<div class="stat" style="--i:4"><p class="big ada">97,4%</p><p class="lbl">precision: đoán ác tính thì gần như chắc đúng</p></div>
+</div>
+<div class="row top" style="margin-top:40px">
+<div class="col" style="flex:0 0 720px">
+<table>
+<tr class="h"><th style="width:46%">Trên tập test</th><th style="text-align:right">1 stump</th><th style="text-align:right">100 stump</th></tr>
+<tr><td>Accuracy</td><td style="text-align:right">92,1%</td><td style="text-align:right"><b>95,6%</b></td></tr>
+<tr class="z"><td>Bỏ sót ác tính</td><td style="text-align:right">6</td><td style="text-align:right"><b>4</b></td></tr>
+<tr><td>Báo nhầm lành tính</td><td style="text-align:right">3</td><td style="text-align:right"><b>1</b></td></tr>
+</table>
+</div>
+<div class="col">
+<div class="card ada" style="--i:5"><p><b>Train 100%, test 95,6%</b>: accuracy trên train không nói lên chất lượng. CV hơi lạc quan vì tham số được chọn trên chính các fold đó.</p></div>
+<div class="card ada" style="--i:6"><p><b>Tự cài đặt 4 bước</b> cho ra cùng 100 stump và trùng 100% dự đoán với scikit-learn.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 03 và 04</p><p class="ft pg">20</p></div>
+<aside>Mô hình cuối: 100 stump, learning_rate 1,0. Trên tập test đúng 95,6%, cao nhất trong ba mô hình; bỏ sót 4 trên 42 ca ác tính, bằng Naive Bayes, nhưng chỉ báo nhầm 1 trên 72 ca lành tính. So với chỉ 1 stump, ghép 100 stump giảm bỏ sót từ 6 xuống 4 và báo nhầm từ 3 xuống 1. Hai lưu ý. Một, mô hình đúng 100% trên tập train nhưng 95,6% trên test, nên accuracy trên train không dùng để đánh giá. Test thấp hơn CV 2,4 điểm, tương đương khoảng 3 mẫu; CV hơi lạc quan vì tham số được chọn trên chính các fold đó. Hai, nhóm tự viết lại thuật toán theo đúng 4 bước, và kết quả trùng 100% dự đoán với thư viện; alpha của scikit-learn gấp đôi công thức nhưng kết quả phân loại không đổi.</aside>
+</section>
+<section id="ada_dac_trung">
+<p class="eyebrow ada">03 · ADABOOST · BÊN TRONG MÔ HÌNH</p>
+<h2>Chọn đặc trưng bổ sung, dồn quả cân vào ca giáp ranh</h2>
+<div class="row top">
+<div class="fig" style="--i:1;flex:0 0 800px"><img src="hinh/ada_dac_trung.png" alt="10 đặc trưng quan trọng nhất của AdaBoost: worst_concave_points, worst_texture, area_error, worst_radius, mean_smoothness, mean_texture, mean_compactness, worst_smoothness, smoothness_error, worst_perimeter" style="width:768px;height:474px;object-fit:contain"></div>
+<div class="col">
+<div class="card ada" style="--i:2"><h3 class="ada">19/30 đặc trưng được dùng</h3><p>Đứng đầu là worst_concave_points, khớp EDA. Nhưng chỉ 3/10 trùng top 10 của EDA.</p></div>
+<div class="card ada" style="--i:3"><h3 class="ada">Không lặp lại kích thước</h3><p>Các cột kích thước tương quan &gt; 0,9 nên không thêm thông tin; mô hình chọn kết cấu, area_error, độ trơn.</p></div>
+<div class="card ada" style="--i:4"><h3 class="ada">Ngoại lai không bị dồn trọng số</h3><p>20 mẫu nặng nhất (sát ranh giới) giữ 63,2% trọng số. Ngoại lai: 31% số mẫu, 26,1% trọng số.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 03 · độ quan trọng = tổng đóng góp của các stump dùng đặc trưng đó</p><p class="ft pg">21</p></div>
+<aside>Mở mô hình ra xem: 100 stump dùng 19 trên 30 đặc trưng. Đặc trưng quan trọng nhất là worst_concave_points, giống kết quả EDA. Nhưng chỉ 3 trên 10 đặc trưng trùng với top 10 của EDA. Lý do: sau khi đã hỏi một câu về kích thước, các đặc trưng kích thước khác tương quan trên 0,9 nên không mang thêm thông tin; quả cân đẩy mô hình sang các đặc trưng bổ sung như kết cấu, area_error, độ trơn. Về quả cân: người ta hay lo AdaBoost nhạy với ngoại lai. Ở bộ dữ liệu này thì không: ngoại lai chủ yếu là khối u ác tính rất to và rất điển hình, được đoán đúng ngay từ đầu nên nhẹ dần. Quả cân dồn vào các mẫu sát ranh giới giữa hai lớp. Đây cũng là lý do giữ nguyên ngoại lai là đúng với AdaBoost.</aside>
+</section>
+<section id="ss_test">
+<p class="eyebrow">04 · SO SÁNH · TẬP TEST</p>
+<h2>Trên tập test: AdaBoost cao nhất, nhưng chưa chắc hơn</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 1010px">
+<table>
+<tr class="h"><th style="width:40%">114 mẫu test</th><th style="text-align:right">GMM</th><th style="text-align:right">Gaussian NB</th><th style="text-align:right">AdaBoost</th></tr>
+<tr><td>Accuracy</td><td style="text-align:right">93,0%</td><td style="text-align:right">93,9%</td><td style="text-align:right"><b>95,6%</b></td></tr>
+<tr class="z"><td>KTC 95% của accuracy</td><td style="text-align:right">86,8–96,4</td><td style="text-align:right">87,9–97,0</td><td style="text-align:right">90,1–98,1</td></tr>
+<tr><td>Recall ác tính</td><td style="text-align:right"><b>92,9%</b></td><td style="text-align:right">90,5%</td><td style="text-align:right">90,5%</td></tr>
+<tr class="z"><td>Specificity</td><td style="text-align:right">93,1%</td><td style="text-align:right">95,8%</td><td style="text-align:right"><b>98,6%</b></td></tr>
+<tr><td>Precision ác tính</td><td style="text-align:right">88,6%</td><td style="text-align:right">92,7%</td><td style="text-align:right"><b>97,4%</b></td></tr>
+<tr class="z"><td>AUC</td><td style="text-align:right">0,979</td><td style="text-align:right"><b>0,988</b></td><td style="text-align:right">0,982</td></tr>
+<tr class="hl"><td>Bỏ sót ác tính (/42)</td><td style="text-align:right"><b>3</b></td><td style="text-align:right">4</td><td style="text-align:right">4</td></tr>
+<tr class="hl"><td>Báo nhầm lành tính (/72)</td><td style="text-align:right">5</td><td style="text-align:right">3</td><td style="text-align:right"><b>1</b></td></tr>
+</table>
+</div>
+<div class="col">
+<div class="card navy" style="--i:1"><h3>Kiểm định McNemar</h3><p>GMM – NB: p = 1,000<br>GMM – AdaBoost: p = 0,453<br>NB – AdaBoost: p = 0,625</p></div>
+<div class="card navy" style="--i:2"><p>Không cặp nào p &lt; 0,05. Mỗi mẫu là 0,9 điểm %, và ba mô hình chỉ chênh nhau 1–3 mẫu: <b>114 mẫu quá ít để xếp hạng</b>.</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 04 · KTC Wilson · McNemar chính xác</p><p class="ft pg">22</p></div>
+<aside>Người trình bày phần so sánh (đề xuất: Sơn). Cả ba mô hình dùng cùng tập test 114 mẫu. AdaBoost cao nhất về accuracy, specificity và precision. GMM bỏ sót ít nhất, 3 ca, đổi lại báo nhầm nhiều nhất, 5 ca. Naive Bayes có AUC cao nhất. Mỗi mô hình đứng ở một điểm cân bằng khác nhau giữa bỏ sót và báo nhầm. Nhưng khoảng tin cậy 95% của accuracy chồng lên nhau gần hết. Kiểm định McNemar so sánh hai mô hình trên đúng những mẫu mà chúng bất đồng; ví dụ AdaBoost và GMM chỉ bất đồng ở 7 mẫu. Không cặp nào có p dưới 0,05. Vì vậy nhóm nói "AdaBoost cao nhất trên tập test", không nói "AdaBoost tốt hơn hẳn". Slide sau bổ sung bằng kiểm định chéo.</aside>
+</section>
+<section id="ss_cv">
+<p class="eyebrow">04 · SO SÁNH · KIỂM ĐỊNH CHÉO</p>
+<h2>Kiểm định chéo: AdaBoost thắng ở cả 5 fold</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 1010px">
+<table>
+<tr class="h"><th style="width:40%">CV 5 fold (455 mẫu)</th><th style="text-align:right">GMM</th><th style="text-align:right">Gaussian NB</th><th style="text-align:right">AdaBoost</th></tr>
+<tr><td>Fold 1</td><td style="text-align:right">91,2%</td><td style="text-align:right">91,2%</td><td style="text-align:right"><b>98,9%</b></td></tr>
+<tr class="z"><td>Fold 2</td><td style="text-align:right">94,5%</td><td style="text-align:right">96,7%</td><td style="text-align:right"><b>100%</b></td></tr>
+<tr><td>Fold 3</td><td style="text-align:right">91,2%</td><td style="text-align:right">91,2%</td><td style="text-align:right"><b>94,5%</b></td></tr>
+<tr class="z"><td>Fold 4</td><td style="text-align:right">93,4%</td><td style="text-align:right">96,7%</td><td style="text-align:right"><b>97,8%</b></td></tr>
+<tr><td>Fold 5</td><td style="text-align:right">95,6%</td><td style="text-align:right">94,5%</td><td style="text-align:right"><b>98,9%</b></td></tr>
+<tr class="hl"><td>Trung bình ± độ lệch</td><td style="text-align:right">93,2 ± 2,0</td><td style="text-align:right">94,1 ± 2,8</td><td style="text-align:right"><b>98,0 ± 2,1</b></td></tr>
+<tr class="z"><td>Recall ác tính</td><td style="text-align:right">93,5%</td><td style="text-align:right">90,0%</td><td style="text-align:right"><b>95,9%</b></td></tr>
+<tr><td>Bỏ sót ác tính (/170)</td><td style="text-align:right">11</td><td style="text-align:right">17</td><td style="text-align:right"><b>7</b></td></tr>
+<tr class="z"><td>Báo nhầm lành tính (/285)</td><td style="text-align:right">20</td><td style="text-align:right">10</td><td style="text-align:right"><b>2</b></td></tr>
+</table>
+</div>
+<div class="col">
+<div class="card navy" style="--i:1"><h3>AdaBoost</h3><p>Cao nhất ở mọi fold, ít lỗi nhất ở cả hai loại: khoảng cách này có vẻ là thật.</p></div>
+<div class="card navy" style="--i:2"><h3>GMM và NB</h3><p>Ngang nhau về accuracy. GMM bỏ sót ít hơn (11 so với 17), đổi lại báo nhầm gấp đôi.</p></div>
+<p class="note">CV của AdaBoost hơi lạc quan: tham số được chọn trên chính các fold này.</p>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 04 · cùng 5 fold cho cả 3 mô hình</p><p class="ft pg">23</p></div>
+<aside>Vì tập test quá nhỏ, nhóm bổ sung bằng kiểm định chéo 5 fold trên 455 mẫu train, dùng cùng 5 fold cho cả ba mô hình. AdaBoost cao nhất ở cả 5 fold, trung bình 98,0%, và ít lỗi nhất ở cả hai loại: chỉ bỏ sót 7 trên 170 ca ác tính và báo nhầm 2 trên 285 ca lành tính. Vì thắng ở mọi fold, khoảng cách này có vẻ là thật, dù điểm CV của AdaBoost hơi lạc quan vì tham số được chọn trên chính các fold này. GMM và Naive Bayes ngang nhau về accuracy: Naive Bayes hơn ở 2 fold, GMM hơn ở 1 fold, hòa 2 fold. Nhưng GMM bắt ca ác tính tốt hơn: bỏ sót 11 so với 17, đổi lại báo nhầm gấp đôi. Một mô hình không dùng nhãn lại bỏ sót ít hơn mô hình có nhãn, vì cụm ác tính của GMM rất rộng nên ôm thêm các ca giáp ranh.</aside>
+</section>
+<section id="ss_loi">
+<p class="eyebrow">04 · SO SÁNH · LOẠI LỖI</p>
+<h2>Mỗi mô hình đánh đổi bỏ sót và báo nhầm khác nhau</h2>
+<div class="fig" style="--i:1;flex:0 0 auto"><img src="hinh/ss_confusion.png" alt="Ma trận nhầm lẫn trên tập test. GMM: 39 ác tính đúng, 3 bỏ sót, 5 báo nhầm, 67 lành tính đúng. Gaussian NB: 38, 4, 3, 69. AdaBoost: 38, 4, 1, 71" style="width:1260px;height:350px;object-fit:contain"></div>
+<div class="grid3" style="margin-top:28px">
+<div class="card navy" style="--i:2"><h3>GMM</h3><p>Bỏ sót ít nhất (3) nhưng báo nhầm nhiều nhất (5). Mẫu 84 chỉ GMM bắt được.</p></div>
+<div class="card navy" style="--i:3"><h3>AdaBoost</h3><p>Báo nhầm chỉ 1 ca; bỏ sót 4, bằng Naive Bayes.</p></div>
+<div class="card navy" style="--i:4"><h3>Bỏ phiếu đa số</h3><p>94,7%, bỏ sót 4, báo nhầm 2: không hơn AdaBoost, vì lỗi bỏ sót trùng nhau.</p></div>
+</div>
+<div class="footer"><p class="ft">Notebook 04 · hàng: nhãn thật, cột: dự đoán</p><p class="ft pg">24</p></div>
+<aside>Ma trận nhầm lẫn cho thấy cùng một bức tranh: mỗi mô hình đứng ở một điểm cân bằng khác nhau. GMM bỏ sót ít nhất, chỉ 3 ca, nhưng báo nhầm 5 ca lành tính. AdaBoost gần như không báo nhầm, chỉ 1 ca. Mẫu 84 là một khối u ác tính bị Naive Bayes và AdaBoost bỏ sót nhưng GMM bắt được; đó là lý do GMM bỏ sót ít hơn 1 ca. Nhóm thử ghép ba mô hình bằng bỏ phiếu đa số: được 94,7%, bỏ sót 4, báo nhầm 2, không hơn AdaBoost một mình. Lý do là các lỗi bỏ sót trùng nhau: có 3 ca mà cả ba mô hình đều sai, như slide sau.</aside>
+</section>
+<section id="ss_ca_kho">
+<p class="eyebrow">04 · SO SÁNH · CA KHÓ</p>
+<h2>Ba ca ác tính mà cả ba mô hình đều bỏ sót</h2>
+<div class="row top">
+<div class="fig" style="--i:1;flex:0 0 712px"><img src="hinh/ss_ca_kho.png" alt="Tập test trên worst_radius và worst_concave_points: ba ca ác tính 35, 53, 65 bị cả 3 mô hình bỏ sót nằm lẫn giữa các khối u lành tính; mẫu 84 bị 1 đến 2 mô hình bỏ sót" style="width:680px;height:476px;object-fit:contain"></div>
+<div class="col">
+<table>
+<tr class="h"><th style="width:32%">Đặc trưng worst_</th><th style="text-align:right">Bán kính</th><th style="text-align:right">Diện tích</th><th style="text-align:right">Độ lõm</th><th style="text-align:right">Kết cấu</th></tr>
+<tr><td>Mẫu 35</td><td style="text-align:right">12,8</td><td style="text-align:right">514,0</td><td style="text-align:right">0,142</td><td style="text-align:right">35,3</td></tr>
+<tr class="z"><td>Mẫu 53</td><td style="text-align:right">16,6</td><td style="text-align:right">812,4</td><td style="text-align:right">0,138</td><td style="text-align:right">20,9</td></tr>
+<tr><td>Mẫu 65</td><td style="text-align:right">15,8</td><td style="text-align:right">758,2</td><td style="text-align:right">0,136</td><td style="text-align:right">31,7</td></tr>
+<tr class="hl"><td>Trung vị ác tính</td><td style="text-align:right">20,4</td><td style="text-align:right">1 288,0</td><td style="text-align:right">0,183</td><td style="text-align:right">28,6</td></tr>
+<tr class="z"><td>Trung vị lành tính</td><td style="text-align:right">13,3</td><td style="text-align:right">546,3</td><td style="text-align:right">0,072</td><td style="text-align:right">22,7</td></tr>
+</table>
+<div class="card navy" style="--i:2"><p>Kích thước gần trung vị lành tính; chỉ độ lõm nằm lưng chừng. Ba cách học khác nhau mà cùng sai: <b>giới hạn nằm ở dữ liệu, không ở thuật toán</b>.</p></div>
+<p class="note">11/114 mẫu test bị ít nhất một mô hình làm sai. Trung vị tính trên tập train.</p>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 04</p><p class="ft pg">25</p></div>
+<aside>Trong 114 mẫu test, 11 mẫu bị ít nhất một mô hình làm sai, và 3 ca ác tính, mẫu 35, 53 và 65, bị cả ba mô hình bỏ sót. Đây là các khối u ác tính nhỏ: bán kính và diện tích gần trung vị của lớp lành tính hơn là của lớp ác tính. Chỉ có độ lõm, khoảng 0,14, nằm lưng chừng giữa hai lớp. Trên hình, ba ca này nằm lẫn giữa các khối u lành tính. Ba thuật toán học theo ba cách hoàn toàn khác nhau mà cùng sai, nghĩa là với 30 đặc trưng này, các ca đó thật sự trông giống lành tính. Muốn giảm bỏ sót cần thêm thông tin, ví dụ đặc trưng khác hoặc ảnh gốc, hoặc hạ ngưỡng và chấp nhận báo nhầm nhiều hơn.</aside>
+</section>
+<section id="ss_roc">
+<p class="eyebrow">04 · SO SÁNH · XẾP HẠNG VÀ XÁC SUẤT</p>
+<h2>Cả ba xếp hạng rất tốt; khác nhau ở chỗ đặt ngưỡng</h2>
+<div class="row top">
+<div class="col" style="flex:0 0 972px;gap:16px">
+<div class="fig" style="--i:1"><img src="hinh/ss_roc.png" alt="Đường ROC trên tập test: GMM AUC 0,979, Gaussian NB 0,988, AdaBoost 0,982; bên phải phóng to góc trên bên trái, chấm tròn là ngưỡng 0,5 của mỗi mô hình" style="width:920px;height:355px;object-fit:contain"></div>
+<div class="fig" style="--i:2"><img src="hinh/ss_diem.png" alt="Phân bố điểm ác tính trên tập test: GMM và Gaussian NB dồn gần hết mẫu về 0 hoặc 1; AdaBoost trải từ khoảng 0,15 đến 0,85" style="width:920px;height:213px;object-fit:contain"></div>
+</div>
+<div class="col">
+<div class="card navy" style="--i:3"><p><b>AUC 0,979–0,988</b>: gần như mọi ca ác tính được chấm điểm cao hơn mọi ca lành tính.</p></div>
+<div class="card navy" style="--i:4"><p><b>Hạ ngưỡng</b>, NB bắt 41/42 ca ác tính, đổi lại báo nhầm 9/72. Ngưỡng phải chọn bằng CV trên train.</p></div>
+<div class="card navy" style="--i:5"><p><b>Ca bị bỏ sót</b>: NB gán 0–0,099, GMM 0–0,075 (quá tự tin); AdaBoost 0,38–0,44 (nén quanh 0,5).</p></div>
+</div>
+</div>
+<div class="footer"><p class="ft">Notebook 04 · chấm tròn: ngưỡng 0,5</p><p class="ft pg">26</p></div>
+<aside>Accuracy chỉ nhìn ở ngưỡng 0,5. Đường ROC nhìn mọi ngưỡng. Cả ba mô hình có AUC từ 0,979 đến 0,988, tức gần như mọi ca ác tính được chấm điểm cao hơn mọi ca lành tính. Naive Bayes có AUC cao nhất dù accuracy ở ngưỡng 0,5 thấp hơn AdaBoost, nên chênh lệch giữa các mô hình phần lớn nằm ở chỗ đặt ngưỡng. Trong chẩn đoán, bỏ sót nguy hiểm hơn báo nhầm, nên ngưỡng thấp hơn 0,5 có thể hợp lý: ví dụ Naive Bayes bắt được 41 trên 42 ca ác tính nếu chấp nhận báo nhầm 9 trên 72. Nhưng ngưỡng phải chọn bằng kiểm định chéo trên train, không chọn trên test. Hình dưới: GMM và Naive Bayes đẩy gần như mọi mẫu về 0 hoặc 1; AdaBoost thì nén điểm quanh 0,5. Vì vậy không mô hình nào cho xác suất đủ tin cậy để đọc trực tiếp; nếu dùng thật cần hiệu chỉnh xác suất.</aside>
+</section>
+<section id="ket_luan">
+<p class="eyebrow">05 · KẾT LUẬN</p>
+<h2>Trả lời hai câu hỏi</h2>
+<div class="row top" style="flex:0 0 auto">
+<div class="card gmm" style="--i:1;flex:1"><p class="lbl" style="margin-bottom:8px">CÂU HỎI 1 · KHÔNG CÓ NHÃN</p><p><b>GMM tự tách được khoảng 93%</b> (test 93,0%, CV 93,2%) và bỏ sót ít, vì lành / ác trùng với cấu trúc nổi bật nhất của dữ liệu. Nhưng cụm không phải lúc nào cũng là lớp.</p></div>
+<div class="card ada" style="--i:2;flex:1"><p class="lbl" style="margin-bottom:8px">CÂU HỎI 2 · CÓ NHÃN</p><p><b>AdaBoost nhỉnh hơn Naive Bayes</b>: cao nhất ở cả 5 fold (98,0% so với 94,1%), bỏ sót 7/170 so với 17/170. Trên test chưa khác biệt có ý nghĩa (p ≥ 0,45).</p></div>
+</div>
+<div class="grid3" style="margin-top:28px">
+<div class="card flat" style="--i:3"><h3 class="gmm">Dùng GMM khi</h3><p>chưa có nhãn, cần khám phá nhóm trong dữ liệu.</p></div>
+<div class="card flat" style="--i:4"><h3 class="nb">Dùng Naive Bayes khi</h3><p>cần nhanh, ít dữ liệu, dễ giải thích.</p></div>
+<div class="card flat" style="--i:5"><h3 class="ada">Dùng AdaBoost khi</h3><p>có nhãn và cần chính xác, ít báo nhầm.</p></div>
+</div>
+<p class="note" style="margin-top:24px"><b>Hạn chế:</b> tập test chỉ 114 mẫu · CV của AdaBoost hơi lạc quan · BIC phụ thuộc cách khởi tạo · ngưỡng 0,5, chưa hiệu chỉnh xác suất · chỉ một bộ dữ liệu.</p>
+<div class="footer"><p class="ft">Notebook 04 · báo cáo chương 5</p><p class="ft pg">27</p></div>
+<aside>Câu hỏi 1: không có nhãn, GMM vẫn tự tách được khoảng 93%, ngang Naive Bayes về accuracy và bỏ sót ít hơn, vì ranh giới lành và ác trùng với cấu trúc nổi bật nhất của dữ liệu: khối u to, lõm nhiều so với khối u nhỏ, trơn. Nhưng điều này không phải lúc nào cũng đúng: cách chia khớp dữ liệu nhất không nhất thiết là cách chia theo lớp. Câu hỏi 2: khi có nhãn, AdaBoost nhỉnh hơn Naive Bayes trong kiểm định chéo, cao nhất ở cả 5 fold. Trên tập test chưa đủ bằng chứng thống kê. AdaBoost không cần giả định phân phối và ranh giới ghép từ nhiều ngưỡng nên linh hoạt hơn. Lưu ý: bỏ cột tương quan không giúp Naive Bayes, nên không thể nói vi phạm giả định độc lập là nguyên nhân chính khiến Naive Bayes kém hơn; hệ quả rõ nhất của vi phạm đó là xác suất quá tự tin. Cuối cùng, ba ca ác tính nhỏ bị cả ba mô hình bỏ sót: giới hạn nằm ở dữ liệu nhiều hơn ở thuật toán. Hạn chế của nghiên cứu ghi ở dòng cuối.</aside>
+</section>
+<section id="hoi_dap" class="deep">
+<p class="eyebrow light">CẢM ƠN THẦY VÀ CÁC BẠN ĐÃ LẮNG NGHE</p>
+<div class="cover-main">
+<h1>Hỏi và đáp</h1>
+<p class="cover-sub">Notebook, kết quả và báo cáo đầy đủ:<br>github.com/SonT23/breast-cancer-gmm-nb-adaboost-project</p>
+<div class="pills">
+<p class="pill gmm">GMM · 93,0%</p>
+<p class="pill nb">Gaussian Naive Bayes · 93,9%</p>
+<p class="pill ada">AdaBoost · 95,6%</p>
+</div>
+</div>
+<div class="cover-foot">
+<div style="flex:1"><p class="cf-lbl">Nhóm thực hiện</p><p class="cf-val">Trần Quang Sơn · Huỳnh Hoàn Phúc · Đoàn Nguyễn Đăng Khoa</p></div>
+<div><p class="cf-lbl">Học phần</p><p class="cf-val">Introduction to Data Science · BIT210V1</p></div>
+</div>
+<aside>Cảm ơn thầy và các bạn đã lắng nghe. Một số câu hỏi có thể gặp và ý trả lời ngắn. Vì sao GMM dùng dữ liệu chuẩn hóa còn hai mô hình kia dùng dữ liệu gốc: GMM khởi tạo bằng K-Means, mà K-Means dựa trên khoảng cách: trên dữ liệu gốc, mean_area chiếm 99,2% tổng phương sai nên K-Means gần như chỉ chia theo diện tích; Naive Bayes có trung bình, phương sai riêng cho từng cột, còn stump chỉ so một cột với ngưỡng, nên không bị ảnh hưởng. Vì sao không bỏ ngoại lai: phần lớn ngoại lai là khối u ác tính to thật, bỏ đi là bỏ hơn một nửa số ca ác tính. Có nên hạ ngưỡng không: có thể, vì bỏ sót nguy hiểm hơn báo nhầm, nhưng ngưỡng phải chọn bằng kiểm định chéo trên train. Con số trên các nhãn là accuracy trên tập test.</aside>
+</section>
+</div></div>
+<script>
+const ss = [...document.querySelectorAll('#san > section')];
+let i = 0;
+function hien(n) {
+  i = Math.max(0, Math.min(ss.length - 1, n));
+  ss.forEach((s, k) => s.classList.toggle('hien', k === i));
+  history.replaceState(null, '', '#' + (i + 1));
+}
+function co() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById('san').style.transform = 'scale(' + k + ')';
+}
+addEventListener('resize', co);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) hien(i + 1);
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) hien(i - 1);
+  else if (e.key === 'Home') hien(0);
+  else if (e.key === 'End') hien(ss.length - 1);
+  else if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  } else return;
+  e.preventDefault();
+});
+addEventListener('click', e => hien(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+co();
+hien((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

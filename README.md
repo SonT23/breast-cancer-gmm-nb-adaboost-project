@@ -33,7 +33,12 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 ├── data/processed/                   # dữ liệu đã xử lý, do notebook 00 tạo ra
 ├── results/                          # dự đoán trên tập test của từng thuật toán (cho phần so sánh)
 ├── bao_cao/
-│   └── Bao_cao_GMM_NaiveBayes_AdaBoost.docx  # báo cáo Word theo mẫu UMT (bản nháp chờ nhóm duyệt)
+│   ├── Bao_cao_GMM_NaiveBayes_AdaBoost.docx  # báo cáo Word theo mẫu UMT (bản nháp chờ nhóm duyệt)
+│   ├── Slide_GMM_NaiveBayes_AdaBoost.pdf     # 28 slide thuyết trình, bản PDF
+│   └── slide/
+│       ├── slide.html                # trình chiếu trong trình duyệt (mũi tên trái/phải, F: toàn màn hình)
+│       ├── hinh/                     # hình dùng trong slide
+│       └── ghi_chu_thuyet_trinh.md   # lời nói gợi ý cho từng slide
 ├── docs/
 │   ├── gioi_thieu_du_lieu.md         # dữ liệu được đo như thế nào, ý nghĩa từng cột
 │   ├── hoc_thuat/                    # bài tìm hiểu từng thuật toán từ căn bản (nguồn cho Chương 2 báo cáo)
