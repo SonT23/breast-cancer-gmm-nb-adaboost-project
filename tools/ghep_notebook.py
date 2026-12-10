@@ -41,37 +41,15 @@ def _lines(text):
     return [l + "\n" for l in lines[:-1]] + [lines[-1]]
 
 
-GIOI_THIEU = """
-# Phân loại khối u vú lành tính / ác tính: GMM · Gaussian Naive Bayes · AdaBoost
+GIOI_THIEU = "# Phân loại khối u vú lành tính / ác tính: GMM · Gaussian Naive Bayes · AdaBoost"
 
-> ⚠️ **File này được tạo tự động** bằng `python tools/ghep_notebook.py`. Không sửa trực tiếp ở đây:
-> sửa notebook của từng phần rồi chạy lại script.
-
-**Câu hỏi của project**
-- Nếu **không có nhãn**, máy tự tách được khối u lành và ác đến mức nào (**GMM**)?
-- Khi **có nhãn**, mô hình xác suất đơn giản (**Gaussian Naive Bayes**) và cách ghép nhiều cây yếu (**AdaBoost**) thì cách nào chẩn đoán tốt hơn, và vì sao?
-
-Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán nhầm ung thư thành lành tính). Nhãn: `target = 0` là ác tính, `target = 1` là lành tính.
-
-| Phần | Nội dung |
-|---|---|
-| Phần 0 | Xử lý dữ liệu: nạp, làm sạch, khám phá, chia train/test dùng chung |
-| Phần 1 | Gaussian Mixture Model (không giám sát) |
-| Phần 2 | Gaussian Naive Bayes (có giám sát) |
-| Phần 3 | AdaBoost (có giám sát) |
-| Phần 4 | So sánh 3 thuật toán: tập test, kiểm định McNemar, cross-validation cùng fold, ca khó, ROC |
-
-Mỗi phần tự nạp lại dữ liệu ở ô đầu tiên của nó (GMM dùng dữ liệu đã chuẩn hóa, hai phần còn lại dùng dữ liệu gốc),
-nên các biến `x_train`, `x_test`, … được gán lại khi sang phần mới.
-"""
 
 def ghep(giu_output=True):
     cells = [md(GIOI_THIEU)]
     meta = None
-    for ten_phan, duong_dan in PHAN:
+    for _, duong_dan in PHAN:           # mỗi phần bắt đầu bằng tiêu đề "# 0x – ..." của notebook con
         nb = json.loads((ROOT / duong_dan).read_text(encoding="utf-8"))
         meta = meta or nb.get("metadata", {})
-        cells.append(md(f"---\n*{ten_phan} – nguồn: `{duong_dan}`*"))
         for c in nb["cells"]:
             c = copy.deepcopy(c)
             c["id"] = uuid.uuid4().hex[:8]       # tránh trùng id giữa các notebook
