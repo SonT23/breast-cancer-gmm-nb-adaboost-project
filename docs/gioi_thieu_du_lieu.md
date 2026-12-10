@@ -80,10 +80,10 @@ còn `worst_` giữ lại đúng các tế bào đáng ngờ. Trong dữ liệu,
 Chi tiết và biểu đồ ở notebook [`00_xu_ly_du_lieu`](../00_xu_ly_du_lieu/00_xu_ly_du_lieu.ipynb).
 
 - **Dữ liệu sạch:** toàn số, không có ô trống, không có dòng trùng, không có giá trị âm. 13 khối u có các cột độ lõm bằng 0:
-  đều là khối u lành tính có đường viền trơn, tức số đo thật (mục 1.6).
+  đều là khối u lành tính có đường viền trơn, tức số đo thật (mục 1.4).
 - **Thang đo chênh lệch rất lớn:** `worst_area` lên tới 4254, `fractal_dimension_error` chỉ tới 0,03 → GMM dùng dữ liệu đã chuẩn hóa (mục 4.1).
 - **Nhiều cột trùng thông tin:** bán kính, chu vi, diện tích gần như tính được từ nhau (chu vi ≈ 2πr, diện tích ≈ πr²), và bản `mean_` đi cùng bản `worst_`.
-  Có 21 cặp cột tương quan trên 0,9 → giả định "độc lập" của Naive Bayes bị vi phạm (mục 1.8, 4.3).
+  Có 21 cặp cột tương quan trên 0,9 → giả định "độc lập" của Naive Bayes bị vi phạm (mục 1.6, 4.3).
 - **Ngoại lai là ca ung thư thật:** 114/171 khối u có giá trị ngoại lai là ác tính, nên giữ lại toàn bộ (mục 3).
 
 ## 7. Giới hạn

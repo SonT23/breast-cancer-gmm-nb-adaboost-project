@@ -34,7 +34,8 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 ├── results/                          # dự đoán trên tập test của từng thuật toán (cho phần so sánh)
 ├── bao_cao/
 │   ├── Bao_cao_GMM_NaiveBayes_AdaBoost.docx  # báo cáo Word theo mẫu UMT (bản nháp chờ nhóm duyệt)
-│   ├── Slide_GMM_NaiveBayes_AdaBoost.pdf     # 28 slide thuyết trình, bản PDF
+│   ├── Bao_cao_GMM_NaiveBayes_AdaBoost.pdf   # báo cáo bản PDF, 55 trang, xuất từ file Word bằng LibreOffice
+│   ├── Slide_GMM_NaiveBayes_AdaBoost.pdf     # 30 slide thuyết trình, bản PDF
 │   └── slide/
 │       ├── slide.html                # trình chiếu trong trình duyệt (mũi tên trái/phải, F: toàn màn hình)
 │       ├── hinh/                     # hình dùng trong slide
@@ -64,7 +65,7 @@ Chỉ số quan trọng nhất là **số ca ác tính bị bỏ sót** (đoán 
 | Notebook | Nội dung | Phụ trách |
 |---|---|---|
 | `00_xu_ly_du_lieu` | Nạp, làm sạch, ngoại lai, khám phá dữ liệu, chia train/test, xuất dữ liệu | Cả nhóm |
-| `01_gmm` | Lý thuyết EM, so sánh kiểu covariance và K-Means, chọn số cụm bằng BIC | Trần Quang Sơn |
+| `01_gmm` | Tính tay thuật toán EM, so sánh kiểu covariance và K-Means, chọn số cụm bằng BIC | Trần Quang Sơn |
 | `02_gaussian_naive_bayes` | Định lý Bayes, kiểm tra giả định Gaussian và giả định độc lập | Đoàn Nguyễn Đăng Khoa |
 | `03_adaboost` | Stump, cập nhật trọng số, chọn tham số bằng cross-validation | Huỳnh Hoàn Phúc |
 | `04_so_sanh` | So sánh 3 thuật toán: tập test (Wilson, McNemar), CV cùng 5 fold, phân tích ca khó | Trần Quang Sơn |
@@ -93,15 +94,6 @@ Notebook chung `04_notebook_chung/notebook_chung.ipynb` được **tạo tự đ
 python tools/ghep_notebook.py          # ghép, giữ nguyên output có sẵn của từng notebook
 python tools/ghep_notebook.py --chay   # ghép rồi chạy lại từ đầu đến cuối để kiểm tra không lỗi (cần pip install nbclient)
 ```
-
-## Ký hiệu các khung trong notebook
-
-| Ký hiệu | Ý nghĩa |
-|---|---|
-| `[CÓ SẴN]` | Code đã viết sẵn và chạy được. **Không đổi** tên file, tên cột, `RANDOM_STATE`. |
-| `[TODO]` | Khung để trống cho người phụ trách tự viết, có ghi **Mục đích** và **Gợi ý**. |
-| `[THỬ THAY ĐỔI]` | Ô tương tác: đổi giá trị ở dòng đầu (tên cột, vị trí dòng, …) rồi chạy lại ô để xem dữ liệu theo góc khác. Không ảnh hưởng tới file xuất ra. |
-| `[NHẬN XÉT]` | Ô markdown để viết nhận xét; viết kỹ ở đây thì lúc làm báo cáo chỉ cần chép sang. |
 
 ## Quy tắc làm việc nhóm
 
